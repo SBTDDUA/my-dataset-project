@@ -1,4 +1,6 @@
-
+// Remove old camera controls from previous versions
+document.getElementById("camera-controls")?.remove();
+document.getElementById("switch-camera-btn")?.remove();
 // RESISTOR SCANNER — Rear camera + native hardware zoom
 // Teachable Machine / TensorFlow.js
 
