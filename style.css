@@ -1698,3 +1698,90 @@ footer {
 
 }
 
+
+/* =================================
+   OHM — REFINED PIXEL DESIGN
+================================= */
+
+/* Readable typography */
+
+.home-page,
+.home-page * {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* OHM LOGO */
+
+.home-page .brand-name {
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: clamp(76px, 11vw, 125px);
+  font-weight: 900;
+  letter-spacing: -0.075em;
+  line-height: 1;
+}
+
+.home-page .brand-dot {
+  color: #304fe8;
+}
+
+/* DESCRIPTION */
+
+.home-page .home-description {
+  max-width: 760px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: 0;
+  color: #656a73;
+}
+
+/* NAVIGATION */
+
+.home-page .home-link-title {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(19px, 2.4vw, 25px);
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 1.5;
+}
+
+/* PIXEL NUMBERS */
+
+.home-page .home-number {
+  font-family: "Silkscreen", monospace;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+/* PIXEL ARROWS */
+
+.home-page .home-arrow {
+  width: 25px;
+  height: 25px;
+  fill: #304fe8;
+  stroke: none;
+  shape-rendering: crispEdges;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .home-page .brand-name {
+    font-size: 76px;
+  }
+
+  .home-page .home-description {
+    font-size: 14px;
+  }
+
+  .home-page .home-link-title {
+    font-size: 17px;
+  }
+
+  .home-page .home-arrow {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+
