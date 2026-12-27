@@ -408,3 +408,264 @@ footer {
     padding: 21px;
   }
 }
+
+
+/* =====================================================
+   RESISTOR LAB — PRACTICE QUIZ
+   ===================================================== */
+
+.practice-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, #1d3152 0%, transparent 65%),
+    #0f172a;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+}
+
+.practice-header {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 22px 35px;
+  text-align: center;
+}
+
+.practice-back-link {
+  display: block;
+  text-align: left;
+  text-decoration: none;
+  color: #93c5fd;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 32px;
+}
+
+.practice-back-link:hover {
+  text-decoration: underline;
+}
+
+.practice-eyebrow {
+  color: #60a5fa;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.practice-header h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  margin: 0 0 12px;
+  letter-spacing: -0.8px;
+}
+
+.practice-header > p:last-child {
+  color: #cbd5e1;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.practice-main {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px 50px;
+}
+
+.quiz-card {
+  background: #ffffff;
+  color: #172033;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.18);
+}
+
+.quiz-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.quiz-question-area {
+  text-align: center;
+  padding: 25px 5px 15px;
+}
+
+.quiz-question-area h2 {
+  font-size: clamp(20px, 4vw, 26px);
+  line-height: 1.4;
+  margin: 0 0 10px;
+  color: #172033;
+}
+
+.quiz-question-area p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.quiz-wheel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin: 20px auto;
+}
+
+.quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.quiz-actions button {
+  flex: 1;
+  min-width: 130px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.quiz-actions button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.quiz-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.quiz-actions #next-question-btn {
+  background: #475569;
+}
+
+.quiz-actions #next-question-btn:hover {
+  background: #334155;
+}
+
+.quiz-actions button[hidden] {
+  display: none;
+}
+
+.quiz-feedback {
+  display: none;
+  padding: 13px;
+  margin-top: 18px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.quiz-feedback:not(:empty) {
+  display: block;
+}
+
+.quiz-feedback.success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.quiz-feedback.partial {
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+
+.quiz-feedback.neutral {
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.quiz-information {
+  margin-top: 25px;
+  padding: 22px;
+  border: 1px solid #334155;
+  border-radius: 13px;
+  background: rgba(30, 41, 59, 0.8);
+}
+
+.quiz-information h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.quiz-information p {
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.practice-footer {
+  margin-top: auto;
+  text-align: center;
+  padding: 24px 15px;
+  border-top: 1px solid #1e293b;
+  color: #64748b;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+/* MOBILE QUIZ */
+
+@media (max-width: 520px) {
+
+  .practice-header {
+    padding: 22px 16px 27px;
+  }
+
+  .practice-header h1 {
+    font-size: 30px;
+  }
+
+  .practice-main {
+    padding: 0 12px 35px;
+  }
+
+  .quiz-card {
+    padding: 16px 11px;
+    border-radius: 13px;
+  }
+
+  .quiz-wheel-grid {
+    gap: 5px;
+  }
+
+  .quiz-question-area {
+    padding-top: 20px;
+  }
+
+  .quiz-topline {
+    font-size: 9px;
+  }
+
+  .quiz-actions {
+    flex-direction: column;
+  }
+
+  .quiz-actions button {
+    width: 100%;
+  }
+
+  .quiz-information {
+    padding: 17px;
+  }
+
+}
