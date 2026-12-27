@@ -200,7 +200,7 @@ scannerHelp.style.cssText = `
 
 scannerHelp.textContent =
   "Tip: gebruik je vaste opstelling op ongeveer 8 cm, " +
-  zorg voor gelijkmatig licht en houd alle kleurbanden zichtbaar.";
+  "zorg voor gelijkmatig licht en houd alle kleurbanden zichtbaar.";
 
 cameraControls.append(
   zoomLabel,
