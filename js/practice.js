@@ -147,7 +147,9 @@
       feedback.className = "quiz-feedback";
 
       checkButton.disabled = false;
-      checkButton.hidden = false;
+checkButton.hidden = false;
+checkButton.textContent = "Check answer";
+    
 
       nextButton.hidden = true;
 
