@@ -1,33 +1,109 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Practice | Resistor Lab</title>
+
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="placeholder-page">
 
-  <header class="subpage-header">
-    <a href="index.html" class="back-link">← Back to menu</a>
-    <p class="eyebrow">MODULE 02</p>
+<body class="practice-page">
+
+  <header class="practice-header">
+
+    <a href="index.html" class="practice-back-link">
+      ← Back to menu
+    </a>
+
+    <p class="practice-eyebrow">MODULE 02 · PRACTICE</p>
+
     <h1>Test Your Knowledge</h1>
-    <p>Practice reading resistor colour codes.</p>
+
+    <p>
+      Learn to read resistor colour codes by practising
+      with interactive colour wheels.
+    </p>
+
   </header>
 
-  <main class="placeholder-main">
-    <section class="placeholder-panel">
-      <span class="placeholder-icon">🎯</span>
-      <p class="section-eyebrow">COMING SOON</p>
-      <h2>Practice makes perfect.</h2>
-      <p>
-        Interactive exercises and colour code challenges
-        will be available here.
-      </p>
-      <a href="index.html" class="return-link">Return to menu →</a>
+  <main class="practice-main">
+
+    <section class="quiz-card">
+
+      <div class="quiz-topline">
+        <span>FOUR-BAND RESISTOR QUIZ</span>
+        <span id="question-number">Question 1</span>
+      </div>
+
+      <div class="quiz-question-area">
+
+        <h2 id="question-text">
+          Loading your first question...
+        </h2>
+
+        <p id="question-instructions">
+          Select the correct four colour bands.
+        </p>
+
+      </div>
+
+      <div class="quiz-wheel-grid" id="wheel-grid">
+        <!-- Colour wheels are created by JavaScript -->
+      </div>
+
+      <div class="quiz-actions">
+
+        <button id="check-answer-btn" type="button">
+          Check answer
+        </button>
+
+        <button id="next-question-btn" type="button" hidden>
+          Next resistor →
+        </button>
+
+      </div>
+
+      <div
+        id="quiz-feedback"
+        class="quiz-feedback"
+        role="status"
+        aria-live="polite">
+      </div>
+
     </section>
+
+    <section class="quiz-information">
+
+      <h3>How does the challenge work?</h3>
+
+      <p>
+        A resistance value and tolerance are selected randomly.
+        Choose the first digit, second digit, multiplier and
+        tolerance using the four colour wheels.
+      </p>
+
+      <p>
+        After checking your answer, each wheel is marked
+        individually. Green means correct and red means
+        that colour needs to be changed.
+      </p>
+
+    </section>
+
   </main>
+
+  <footer class="practice-footer">
+    RESISTOR LAB · IDENTIFY · PRACTICE · LEARN
+  </footer>
+
+  <!-- Load scripts in this exact order -->
+  <script src="js/resistor-data.js" defer></script>
+  <script src="js/color-wheel.js" defer></script>
+  <script src="js/practice.js" defer></script>
 
 </body>
 </html>
