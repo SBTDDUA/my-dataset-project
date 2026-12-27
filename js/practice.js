@@ -1,0 +1,302 @@
+
+// ======================================================
+// RESISTOR LAB — PRACTICE QUIZ
+// Random 4-band resistor questions
+// ======================================================
+
+(function () {
+
+  document.addEventListener("DOMContentLoaded", initQuiz);
+
+  function initQuiz() {
+
+    const DATA = window.ResistorQuizData;
+
+    // Check whether the required files were loaded.
+    if (!DATA || typeof window.createColorWheel !== "function") {
+      showError("Quiz files could not be loaded. Please check the script paths.");
+      return;
+    }
+
+    const questionNumber = document.getElementById("question-number");
+    const questionText = document.getElementById("question-text");
+    const questionInstructions = document.getElementById("question-instructions");
+    const wheelGrid = document.getElementById("wheel-grid");
+    const checkButton = document.getElementById("check-answer-btn");
+    const nextButton = document.getElementById("next-question-btn");
+    const feedback = document.getElementById("quiz-feedback");
+
+    if (
+      !questionNumber ||
+      !questionText ||
+      !questionInstructions ||
+      !wheelGrid ||
+      !checkButton ||
+      !nextButton ||
+      !feedback
+    ) {
+      showError("Some quiz elements are missing from practice.html.");
+      return;
+    }
+
+    const PLACEHOLDER = {
+      name: "Choose",
+      hex: "#CBD5E1"
+    };
+
+    let currentQuestion = null;
+    let wheels = [];
+    let questionCount = 0;
+    let lastQuestionKey = "";
+    let hasChecked = false;
+
+    // --------------------------------------------------
+    // RANDOM QUESTION GENERATOR
+    // --------------------------------------------------
+
+    function randomItem(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function generateQuestion() {
+
+      const possibleQuestions = [];
+
+      // Combine all common resistance values
+      // with the available tolerance bands.
+      DATA.resistors.forEach(resistor => {
+
+        DATA.toleranceColors.forEach(tolerance => {
+
+          possibleQuestions.push({
+            resistor,
+            tolerance,
+            key: `${resistor.ohms}-${tolerance.name}`
+          });
+
+        });
+
+      });
+
+      // Avoid immediately repeating the previous question.
+      const alternatives = possibleQuestions.filter(
+        question => question.key !== lastQuestionKey
+      );
+
+      const selected = randomItem(
+        alternatives.length > 0
+          ? alternatives
+          : possibleQuestions
+      );
+
+      lastQuestionKey = selected.key;
+
+      return selected;
+    }
+
+    // --------------------------------------------------
+    // EXPECTED ANSWER
+    // --------------------------------------------------
+
+    function getExpectedColours(question) {
+
+      const resistor = question.resistor;
+
+      return [
+        DATA.firstDigitColors.find(
+          colour => colour.name === resistor.first
+        ),
+
+        DATA.secondDigitColors.find(
+          colour => colour.name === resistor.second
+        ),
+
+        DATA.multiplierColors.find(
+          colour => colour.name === resistor.multiplier
+        ),
+
+        question.tolerance
+      ];
+    }
+
+    // --------------------------------------------------
+    // CREATE A NEW QUESTION
+    // --------------------------------------------------
+
+    function newQuestion() {
+
+      questionCount++;
+
+      currentQuestion = generateQuestion();
+
+      hasChecked = false;
+
+      const resistor = currentQuestion.resistor;
+      const tolerance = currentQuestion.tolerance;
+
+      questionNumber.textContent =
+        `Question ${questionCount}`;
+
+      questionText.textContent =
+        `Which 4-band colour code represents ${resistor.label} with ${tolerance.label} tolerance?`;
+
+      questionInstructions.textContent =
+        "Choose the first digit, second digit, multiplier and tolerance.";
+
+      feedback.textContent = "";
+      feedback.className = "quiz-feedback";
+
+      checkButton.disabled = false;
+      checkButton.hidden = false;
+
+      nextButton.hidden = true;
+
+      wheelGrid.replaceChildren();
+      wheels = [];
+
+      // Create four independent colour wheels.
+      const wheelDefinitions = [
+        {
+          title: "Digit 1",
+          options: DATA.firstDigitColors
+        },
+        {
+          title: "Digit 2",
+          options: DATA.secondDigitColors
+        },
+        {
+          title: "Multiplier",
+          options: DATA.multiplierColors
+        },
+        {
+          title: "Tolerance",
+          options: DATA.toleranceColors
+        }
+      ];
+
+      wheelDefinitions.forEach(definition => {
+
+        const options = [
+          PLACEHOLDER,
+          ...definition.options
+        ];
+
+        const wheel = window.createColorWheel(
+          wheelGrid,
+          definition.title,
+          options,
+          () => {
+
+            // Changing a wheel clears its previous result.
+            if (hasChecked) {
+              feedback.textContent =
+                "Answer changed. Check again to see whether it is correct.";
+
+              feedback.className = "quiz-feedback neutral";
+
+              checkButton.disabled = false;
+              checkButton.textContent = "Check again";
+            }
+
+          }
+        );
+
+        wheels.push(wheel);
+
+      });
+
+    }
+
+    // --------------------------------------------------
+    // CHECK THE FOUR COLOURS
+    // --------------------------------------------------
+
+    function checkAnswer() {
+
+      if (!currentQuestion || wheels.length !== 4) return;
+
+      const expected = getExpectedColours(currentQuestion);
+
+      let correctCount = 0;
+
+      wheels.forEach((wheel, index) => {
+
+        const selected = wheel.getSelected();
+
+        const isCorrect =
+          selected &&
+          selected.name === expected[index].name;
+
+        if (isCorrect) {
+          correctCount++;
+          wheel.setStatus("correct");
+        } else {
+          wheel.setStatus("wrong");
+        }
+
+      });
+
+      hasChecked = true;
+
+      // Allow the user to continue after checking.
+      nextButton.hidden = false;
+
+      if (correctCount === 4) {
+
+        feedback.textContent =
+          "Excellent! All four colour bands are correct. Well done!";
+
+        feedback.className = "quiz-feedback success";
+
+        checkButton.disabled = true;
+
+        nextButton.textContent = "Next resistor →";
+
+      } else {
+
+        feedback.textContent =
+          `${correctCount} out of 4 bands correct. ` +
+          "Green wheels are correct. Adjust only the red wheels and try again.";
+
+        feedback.className = "quiz-feedback partial";
+
+        checkButton.disabled = false;
+        checkButton.textContent = "Check again";
+
+        nextButton.textContent = "Next resistor →";
+
+      }
+
+    }
+
+    // --------------------------------------------------
+    // ERROR MESSAGE
+    // --------------------------------------------------
+
+    function showError(message) {
+
+      const feedbackElement =
+        document.getElementById("quiz-feedback");
+
+      if (feedbackElement) {
+        feedbackElement.textContent = message;
+        feedbackElement.className = "quiz-feedback partial";
+      }
+
+      console.error(message);
+    }
+
+    // --------------------------------------------------
+    // BUTTON EVENTS
+    // --------------------------------------------------
+
+    checkButton.addEventListener("click", checkAnswer);
+
+    nextButton.addEventListener("click", newQuestion);
+
+    // Start the quiz immediately.
+    newQuestion();
+
+  }
+
+})();
