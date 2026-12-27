@@ -1221,3 +1221,21 @@ footer {
   }
 
 }
+
+.colour-extra-reference {
+  margin-top: 14px;
+  padding: 14px;
+  background: #29394e;
+  border-radius: 9px;
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.colour-extra-reference p {
+  margin: 4px 0;
+}
+
+.type-photo-fallback[hidden] {
+  display: none !important;
+}
