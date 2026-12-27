@@ -1239,3 +1239,130 @@ footer {
 .type-photo-fallback[hidden] {
   display: none !important;
 }
+
+/* NEW MINIMAL HOME DESIGN */
+
+.home-page {
+  --home-bg: #f7f7f4;
+  --home-text: #151923;
+  --home-blue: #304fe8;
+
+  background: var(--home-bg);
+  color: var(--home-text);
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+.home-page .home-header {
+  padding: 28px 6%;
+  border-bottom: 1px solid #deded9;
+  text-align: left;
+}
+
+.home-page .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--home-text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.home-page .brand svg {
+  width: 38px;
+  fill: none;
+  stroke: var(--home-blue);
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.home-page .home-main {
+  display: block;
+  width: 88%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 90px 0 100px;
+}
+
+.home-page .home-hero {
+  text-align: left;
+  padding: 0 0 65px;
+}
+
+.home-page .home-hero h1 {
+  margin: 0;
+  font-size: clamp(58px, 10vw, 112px);
+  line-height: 0.98;
+  letter-spacing: -7px;
+  font-weight: 800;
+  color: var(--home-text);
+}
+
+.home-page .home-hero h1 span {
+  color: var(--home-blue);
+}
+
+.home-page .home-navigation {
+  display: block;
+  border-top: 1px solid #deded9;
+}
+
+.home-page .home-link {
+  display: grid;
+  grid-template-columns: 65px 1fr 30px;
+  align-items: center;
+  gap: 20px;
+  padding: 27px 5px;
+  border-bottom: 1px solid #deded9;
+  color: var(--home-text);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.home-page .home-link:hover {
+  color: var(--home-blue);
+}
+
+.home-page .home-number {
+  color: #85878d;
+  font-size: 13px;
+}
+
+.home-page .home-link-title {
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.7px;
+}
+
+.home-page .home-arrow {
+  color: var(--home-blue);
+  font-size: 24px;
+  text-align: right;
+}
+
+.home-page .home-footer {
+  border-top: 1px solid #deded9;
+  padding: 24px 6%;
+  text-align: left;
+  color: #85878d;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+@media (max-width: 600px) {
+  .home-page .home-main {
+    padding-top: 65px;
+  }
+
+  .home-page .home-hero h1 {
+    letter-spacing: -3px;
+  }
+
+  .home-page .home-link {
+    grid-template-columns: 35px 1fr 20px;
+    gap: 10px;
+  }
+}
