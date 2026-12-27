@@ -132,18 +132,26 @@ const webcamFrameWrapper = document.createElement("div");
 webcamFrameWrapper.style.cssText = `
   position: relative;
   width: 100%;
-  max-width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 12px;
   line-height: 0;
+  margin: 0 auto;
+  background: #111;
 `;
 
 webcam.parentNode.insertBefore(webcamFrameWrapper, webcam);
 webcamFrameWrapper.appendChild(webcam);
 
 webcam.style.display = "block";
+webcam.style.position = "absolute";
+webcam.style.top = "0";
+webcam.style.left = "0";
 webcam.style.width = "100%";
-webcam.style.height = "auto";
+webcam.style.height = "100%";
+webcam.style.objectFit = "cover";
+webcam.style.objectPosition = "center";
 
 // Central frame for positioning the resistor
 const guideFrame = document.createElement("div");
@@ -152,10 +160,10 @@ guideFrame.id = "guide-frame";
 
 guideFrame.style.cssText = `
   position: absolute;
-  left: 10%;
-  top: 35%;
-  width: 80%;
-  height: 30%;
+  left: 32%;
+  top: 10%;
+  width: 36%;
+  height: 80%;
   box-sizing: border-box;
   border: 2px solid white;
   border-radius: 10px;
