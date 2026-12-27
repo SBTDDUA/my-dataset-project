@@ -4,54 +4,66 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Resistor Lab</title>
+  <title>OHM.</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="home-page">
 
   <header class="home-header">
-    <a href="index.html" class="brand">
-      <svg viewBox="0 0 44 32" aria-hidden="true">
-        <path d="M2 16 H8 L13 7 L20 25 L27 7 L32 16 H42"/>
+
+    <div class="brand-lockup">
+
+      <!-- OHM logo -->
+      <svg class="brand-mark" viewBox="0 0 52 40"
+           fill="none" aria-hidden="true">
+        <path d="M2 20 H10 L16 8 L25 32 L34 8 L42 20 H50"/>
       </svg>
-      <span>RESISTOR LAB</span>
-    </a>
+
+      <h1 class="brand-name">
+        OHM<span class="brand-dot">.</span>
+      </h1>
+
+    </div>
+
+    <p class="home-description">
+      A tool that combines resistor scanning, colour code explanations
+      and interactive practice to help beginner electronics enthusiasts.
+    </p>
+
   </header>
 
   <main class="home-main">
-
-    <section class="home-hero">
-      <h1>Resistor Lab<span>.</span></h1>
-    </section>
 
     <nav class="home-navigation" aria-label="Main navigation">
 
       <a href="scanner.html" class="home-link">
         <span class="home-number">01</span>
         <span class="home-link-title">Resistor Scanner</span>
-        <span class="home-arrow">↗</span>
+        <svg class="home-arrow" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 16 L16 4 M6 4 H16 V14"/>
+        </svg>
       </a>
 
       <a href="learn.html" class="home-link">
         <span class="home-number">02</span>
         <span class="home-link-title">All About Resistors</span>
-        <span class="home-arrow">↗</span>
+        <svg class="home-arrow" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 16 L16 4 M6 4 H16 V14"/>
+        </svg>
       </a>
 
       <a href="practice.html" class="home-link">
         <span class="home-number">03</span>
         <span class="home-link-title">Quiz</span>
-        <span class="home-arrow">↗</span>
+        <svg class="home-arrow" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 16 L16 4 M6 4 H16 V14"/>
+        </svg>
       </a>
 
     </nav>
 
   </main>
-
-  <footer class="home-footer">
-    RESISTOR LAB
-  </footer>
 
 </body>
 </html>
