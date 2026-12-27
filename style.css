@@ -669,3 +669,555 @@ footer {
   }
 
 }
+
+
+/* =====================================================
+   RESISTOR LAB — LEARNING PAGE
+   ===================================================== */
+
+.learn-page {
+  background: #0f172a;
+  color: #f8fafc;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.learn-header {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px 22px 35px;
+  text-align: center;
+}
+
+.learn-back-link {
+  display: block;
+  text-align: left;
+  text-decoration: none;
+  color: #93c5fd;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 32px;
+}
+
+.learn-back-link:hover {
+  text-decoration: underline;
+}
+
+.learn-eyebrow,
+.learn-section-label {
+  color: #60a5fa;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.learn-header h1 {
+  font-size: clamp(30px, 5vw, 45px);
+  letter-spacing: -1px;
+  margin: 10px 0;
+}
+
+.learn-header > p:last-child {
+  color: #cbd5e1;
+  font-size: 15px;
+}
+
+/* MAIN CONTENT */
+
+.learn-main {
+  width: 100%;
+  max-width: 950px;
+  margin: 0 auto;
+  padding: 0 20px 50px;
+  flex: 1;
+}
+
+/* CHAPTER TABS */
+
+.learn-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.learn-tab {
+  padding: 14px 8px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.learn-tab:hover {
+  border-color: #60a5fa;
+}
+
+.learn-tab.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: white;
+}
+
+.learn-tab:focus-visible,
+.band-count-btn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* PANELS */
+
+.learn-panel {
+  display: none;
+  animation: learnFadeIn 0.2s ease;
+}
+
+.learn-panel.active {
+  display: block;
+}
+
+.learn-panel[hidden] {
+  display: none !important;
+}
+
+@keyframes learnFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.learn-section-heading {
+  text-align: center;
+  margin: 25px 0;
+}
+
+.learn-section-heading h2 {
+  font-size: 27px;
+  margin: 8px 0;
+}
+
+.learn-section-heading > p:last-child {
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.learn-section-label {
+  margin-bottom: 8px;
+}
+
+/* COLOUR CODE EXPLORER */
+
+.band-count-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  margin: 25px 0 18px;
+}
+
+.band-count-btn {
+  padding: 11px 22px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.band-count-btn.active {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.colour-example-card {
+  background: white;
+  color: #172033;
+  padding: 25px 18px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.resistor-demo-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 570px;
+  margin: 25px auto 15px;
+}
+
+.resistor-lead {
+  height: 5px;
+  width: 17%;
+  background: #9ca3af;
+  flex-shrink: 1;
+}
+
+.resistor-body {
+  width: 66%;
+  max-width: 360px;
+  min-width: 140px;
+  height: 67px;
+  border-radius: 28px;
+  background: linear-gradient(
+    180deg,
+    #eed6ae,
+    #c5a77e,
+    #ddc19a
+  );
+  border: 1px solid #b79b76;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow: inset 0 3px 5px rgba(255,255,255,0.5);
+}
+
+.demo-band {
+  height: 76%;
+  width: clamp(10px, 2.6vw, 17px);
+  min-width: 8px;
+  padding: 0;
+  border: 1px solid rgba(0,0,0,0.15);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: transform 0.15s, outline 0.15s;
+}
+
+.demo-band:hover {
+  transform: scaleY(1.08);
+}
+
+.demo-band.selected-band {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.resistor-tap-hint {
+  font-size: 12px;
+  color: #64748b;
+  margin: 12px 0;
+}
+
+.band-detail {
+  padding: 13px;
+  margin: 15px auto;
+  max-width: 550px;
+  min-height: 48px;
+  background: #eff6ff;
+  color: #1e40af;
+  border-radius: 9px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.example-result {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 16px;
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.example-result span {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.example-result strong {
+  color: #166534;
+  font-size: 24px;
+}
+
+/* SHORT COLOUR CODE GUIDE */
+
+.band-guide,
+.colour-reference {
+  margin-top: 24px;
+  padding: 22px;
+  border-radius: 14px;
+  background: #1e293b;
+  border: 1px solid #334155;
+}
+
+.band-guide h3,
+.colour-reference h3 {
+  font-size: 17px;
+  margin: 0 0 16px;
+}
+
+#band-guide-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.guide-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  background: #29394e;
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-size: 12px;
+}
+
+.guide-number {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #2563eb;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.colour-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.colour-reference-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 3px;
+  background: #29394e;
+  border-radius: 8px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.reference-swatch {
+  width: 25px;
+  height: 25px;
+  border-radius: 5px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.colour-reference-item strong {
+  color: white;
+  font-size: 14px;
+}
+
+/* RESISTOR TYPES */
+
+.resistor-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.type-card {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #1e293b;
+  border: 1px solid #334155;
+}
+
+.type-photo {
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+  background: #29394e;
+}
+
+.type-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.type-photo-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  color: #93c5fd;
+  background: linear-gradient(135deg, #29394e, #172033);
+}
+
+.type-card-content {
+  padding: 16px 18px 19px;
+}
+
+.type-card-content h3 {
+  font-size: 18px;
+  margin: 0 0 11px;
+}
+
+.type-card-content ul {
+  padding-left: 18px;
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* CIRCUIT APPLICATIONS */
+
+.application-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.application-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.application-card summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 17px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #f8fafc;
+  cursor: pointer;
+  list-style: none;
+}
+
+.application-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.application-card summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 19px;
+  color: #93c5fd;
+}
+
+.application-card[open] summary::after {
+  content: "−";
+}
+
+.application-icon {
+  font-size: 22px;
+}
+
+.circuit-diagram {
+  display: block;
+  width: calc(100% - 30px);
+  max-width: 350px;
+  height: auto;
+  margin: 10px auto;
+  padding: 10px;
+  background: #f8fafc;
+  color: #172033;
+  border-radius: 9px;
+}
+
+.application-card ul {
+  padding: 0 25px 14px 35px;
+  margin: 8px 0;
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* FOOTER */
+
+.learn-footer {
+  text-align: center;
+  padding: 24px 15px;
+  border-top: 1px solid #1e293b;
+  color: #64748b;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+  .learn-header {
+    padding: 22px 16px 28px;
+  }
+
+  .learn-header h1 {
+    font-size: 31px;
+  }
+
+  .learn-main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .learn-tab {
+    padding: 12px 4px;
+    font-size: 11px;
+  }
+
+  .learn-section-heading h2 {
+    font-size: 24px;
+  }
+
+  .colour-example-card {
+    padding: 18px 10px;
+  }
+
+  .resistor-body {
+    gap: 5px;
+    height: 58px;
+  }
+
+  .band-count-btn {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+
+  #band-guide-content {
+    grid-template-columns: 1fr;
+  }
+
+  .resistor-type-grid,
+  .application-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .type-photo {
+    height: 170px;
+  }
+
+  .colour-reference-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .colour-reference-item {
+    font-size: 10px;
+  }
+
+}
