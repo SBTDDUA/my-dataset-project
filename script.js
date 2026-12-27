@@ -1,12 +1,10 @@
 
 // ======================================================
 // RESISTOR SCANNER
-// Teachable Machine — Photo-based resistor recognition
-// Rear camera + native hardware zoom + 4-band colour code
+// Photo recognition + native zoom + manual colour wheels
 // ======================================================
 
-// ---------- CLEAN UP OLD CONTROLS ----------
-
+// CLEAN UP OLD CONTROLS
 document.getElementById("camera-controls")?.remove();
 document.getElementById("capture-controls")?.remove();
 document.getElementById("captured-preview")?.remove();
@@ -15,155 +13,172 @@ document.getElementById("switch-camera-btn")?.remove();
 const startBtn = document.getElementById("start-btn");
 const labelContainer = document.getElementById("label-container");
 const webcam = document.getElementById("webcam");
-
 const MODEL_URL = "./model/";
 
 if (!startBtn || !labelContainer || !webcam) {
   throw new Error("Scanner HTML elements could not be found.");
 }
 
-// ---------- SETTINGS ----------
-
+// SETTINGS
 const CONFIDENCE_WARNING_THRESHOLD = 0.70;
+const WHEEL_ITEM_HEIGHT = 42;
 
-// ---------- RESISTOR DATABASE ----------
+// COLOUR DATABASE
+const MULTIPLIER_COLORS = [
+  { name: "Zwart", hex: "#171717", factor: 1 },
+  { name: "Bruin", hex: "#8B4513", factor: 10 },
+  { name: "Rood", hex: "#D32F2F", factor: 100 },
+  { name: "Oranje", hex: "#F57C00", factor: 1000 },
+  { name: "Geel", hex: "#FBC02D", factor: 10000 },
+  { name: "Groen", hex: "#2E8B57", factor: 100000 },
+  { name: "Blauw", hex: "#1976D2", factor: 1000000 },
+  { name: "Violet", hex: "#7E57C2", factor: 10000000 },
+  { name: "Grijs", hex: "#808080", factor: 100000000 },
+  { name: "Wit", hex: "#F5F5F5", factor: 1000000000 },
+  { name: "Goud", hex: "#D4AF37", factor: 0.1 },
+  { name: "Zilver", hex: "#C0C0C0", factor: 0.01 }
+];
 
-// The fourth band is always gold (assumed +/- 5% tolerance).
+const FIRST_DIGIT_COLORS = [
+  { name: "Bruin", hex: "#8B4513", digit: 1 },
+  { name: "Rood", hex: "#D32F2F", digit: 2 },
+  { name: "Oranje", hex: "#F57C00", digit: 3 },
+  { name: "Geel", hex: "#FBC02D", digit: 4 },
+  { name: "Groen", hex: "#2E8B57", digit: 5 },
+  { name: "Blauw", hex: "#1976D2", digit: 6 },
+  { name: "Violet", hex: "#7E57C2", digit: 7 },
+  { name: "Grijs", hex: "#808080", digit: 8 },
+  { name: "Wit", hex: "#F5F5F5", digit: 9 }
+];
+
+const SECOND_DIGIT_COLORS = [
+  { name: "Zwart", hex: "#171717", digit: 0 },
+  ...FIRST_DIGIT_COLORS
+];
+
+// AI CLASS DATABASE
+// Gold is the fixed fourth band (+/-5% assumption).
 
 const RESISTORS = {
   "100": {
     value: "100 Ω",
     ohms: 100,
-    bands: [
-      { name: "Bruin", hex: "#8B4513" },
-      { name: "Zwart", hex: "#171717" },
-      { name: "Bruin", hex: "#8B4513" },
-      { name: "Goud", hex: "#D4AF37" }
-    ]
+    bands: ["Bruin", "Zwart", "Bruin", "Goud"]
   },
-
   "220": {
     value: "220 Ω",
     ohms: 220,
-    bands: [
-      { name: "Rood", hex: "#D32F2F" },
-      { name: "Rood", hex: "#D32F2F" },
-      { name: "Bruin", hex: "#8B4513" },
-      { name: "Goud", hex: "#D4AF37" }
-    ]
+    bands: ["Rood", "Rood", "Bruin", "Goud"]
   },
-
   "1k": {
     value: "1 kΩ",
     ohms: 1000,
-    bands: [
-      { name: "Bruin", hex: "#8B4513" },
-      { name: "Zwart", hex: "#171717" },
-      { name: "Rood", hex: "#D32F2F" },
-      { name: "Goud", hex: "#D4AF37" }
-    ]
+    bands: ["Bruin", "Zwart", "Rood", "Goud"]
   },
-
   "2k20": {
     value: "2,2 kΩ",
     ohms: 2200,
-    bands: [
-      { name: "Rood", hex: "#D32F2F" },
-      { name: "Rood", hex: "#D32F2F" },
-      { name: "Rood", hex: "#D32F2F" },
-      { name: "Goud", hex: "#D4AF37" }
-    ]
+    bands: ["Rood", "Rood", "Rood", "Goud"]
   },
-
   "4k7": {
     value: "4,7 kΩ",
     ohms: 4700,
-    bands: [
-      { name: "Geel", hex: "#FBC02D" },
-      { name: "Violet", hex: "#7E57C2" },
-      { name: "Rood", hex: "#D32F2F" },
-      { name: "Goud", hex: "#D4AF37" }
-    ]
+    bands: ["Geel", "Violet", "Rood", "Goud"]
   },
-
   "10k": {
     value: "10 kΩ",
     ohms: 10000,
-    bands: [
-      { name: "Bruin", hex: "#8B4513" },
-      { name: "Zwart", hex: "#171717" },
-      { name: "Oranje", hex: "#F57C00" },
-      { name: "Goud", hex: "#D4AF37" }
-    ]
+    bands: ["Bruin", "Zwart", "Oranje", "Goud"]
   },
-
   "22k": {
     value: "22 kΩ",
     ohms: 22000,
-    bands: [
-      { name: "Rood", hex: "#D32F2F" },
-      { name: "Rood", hex: "#D32F2F" },
-      { name: "Oranje", hex: "#F57C00" },
-      { name: "Goud", hex: "#D4AF37" }
-    ]
+    bands: ["Rood", "Rood", "Oranje", "Goud"]
   },
-
   "47k": {
     value: "47 kΩ",
     ohms: 47000,
-    bands: [
-      { name: "Geel", hex: "#FBC02D" },
-      { name: "Violet", hex: "#7E57C2" },
-      { name: "Oranje", hex: "#F57C00" },
-      { name: "Goud", hex: "#D4AF37" }
-    ]
+    bands: ["Geel", "Violet", "Oranje", "Goud"]
   }
 };
 
-// Accept alternative class names from Teachable Machine.
 const CLASS_ALIASES = {
   "2k2": "2k20",
+  "2k20": "2k20",
   "2.2k": "2k20",
-  "2,2k": "2k20",
-  "2k20": "2k20"
+  "2,2k": "2k20"
 };
 
-// ---------- GLOBAL STATE ----------
-
+// GLOBAL STATE
 let model = null;
 let stream = null;
 let isRunning = false;
 let isAnalyzing = false;
 let zoomRange = null;
 
-// ---------- VIDEO SETUP ----------
-
+// VIDEO SETUP
 webcam.setAttribute("playsinline", "");
 webcam.setAttribute("webkit-playsinline", "");
 webcam.muted = true;
 webcam.autoplay = true;
-
 webcam.style.transform = "none";
 webcam.style.width = "100%";
 webcam.style.maxWidth = "100%";
 
 const originalWebcamDisplay = webcam.style.display;
 
-// ---------- CREATE CAMERA CONTROLS ----------
+// GENERIC HELPERS
+function createElement(tag, text, styles = {}) {
+  const element = document.createElement(tag);
 
-const cameraControls = document.createElement("div");
+  if (text !== undefined && text !== null) {
+    element.textContent = text;
+  }
+
+  Object.assign(element.style, styles);
+  return element;
+}
+
+function normaliseClassName(name) {
+  const compact = String(name)
+    .trim()
+    .toLowerCase()
+    .replace(/\s/g, "");
+
+  return CLASS_ALIASES[compact] || compact;
+}
+
+function formatResistance(ohms) {
+  const formatter = new Intl.NumberFormat("nl-BE", {
+    maximumFractionDigits: 2
+  });
+
+  if (ohms >= 1000000) {
+    return `${formatter.format(ohms / 1000000)} MΩ`;
+  }
+
+  if (ohms >= 1000) {
+    return `${formatter.format(ohms / 1000)} kΩ`;
+  }
+
+  return `${formatter.format(ohms)} Ω`;
+}
+
+// CAMERA CONTROLS
+const cameraControls = createElement("div", undefined, {
+  display: "flex",
+  flexDirection: "column",
+  gap: "8px",
+  margin: "15px 0"
+});
+
 cameraControls.id = "camera-controls";
 
-cameraControls.style.cssText = `
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 15px 0;
-`;
-
-const zoomLabel = document.createElement("label");
-zoomLabel.textContent = "Camera zoom:";
-zoomLabel.style.fontWeight = "600";
+const zoomLabel = createElement(
+  "label",
+  "Camera zoom:",
+  { fontWeight: "600" }
+);
 
 const zoomSelect = document.createElement("select");
 zoomSelect.id = "zoom-select";
@@ -184,38 +199,32 @@ zoomSelect.style.cssText = `
   border: 1px solid #ccc;
   font-size: 16px;
   width: 100%;
+  background: white;
 `;
 
-const zoomStatus = document.createElement("p");
+const zoomStatus = createElement("p", "", {
+  fontSize: "13px",
+  margin: "0"
+});
+
 zoomStatus.id = "zoom-status";
 zoomStatus.setAttribute("aria-live", "polite");
 
-zoomStatus.style.cssText = `
-  font-size: 13px;
-  margin: 0;
-`;
-
-cameraControls.appendChild(zoomLabel);
-cameraControls.appendChild(zoomSelect);
-cameraControls.appendChild(zoomStatus);
-
+cameraControls.append(zoomLabel, zoomSelect, zoomStatus);
 startBtn.insertAdjacentElement("afterend", cameraControls);
 
-// ---------- CREATE PHOTO CONTROLS ----------
+// PHOTO CONTROLS
+const captureControls = createElement("div", undefined, {
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "10px",
+  margin: "15px 0"
+});
 
-const captureControls = document.createElement("div");
 captureControls.id = "capture-controls";
-
-captureControls.style.cssText = `
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 15px 0;
-`;
 
 function styleButton(button, background) {
   button.type = "button";
-
   button.style.cssText = `
     padding: 13px 18px;
     border: none;
@@ -245,8 +254,7 @@ styleButton(retakeBtn, "#475569");
 captureControls.append(captureBtn, retakeBtn);
 cameraControls.insertAdjacentElement("afterend", captureControls);
 
-// ---------- CAPTURED PHOTO PREVIEW ----------
-
+// CAPTURED PHOTO PREVIEW
 const capturedCanvas = document.createElement("canvas");
 capturedCanvas.id = "captured-preview";
 
@@ -261,23 +269,19 @@ capturedCanvas.style.cssText = `
 
 webcam.insertAdjacentElement("afterend", capturedCanvas);
 
-// ---------- STATUS MESSAGE ----------
+// STATUS MESSAGE
+const captureStatus = createElement("p", "", {
+  fontSize: "14px",
+  lineHeight: "1.5",
+  margin: "10px 0",
+  color: "#555"
+});
 
-const captureStatus = document.createElement("p");
 captureStatus.id = "capture-status";
 captureStatus.setAttribute("aria-live", "polite");
-
-captureStatus.style.cssText = `
-  font-size: 14px;
-  line-height: 1.5;
-  margin: 10px 0;
-  color: #555;
-`;
-
 captureControls.insertAdjacentElement("afterend", captureStatus);
 
-// ---------- MODEL ----------
-
+// MODEL
 async function loadModel() {
   if (model) return;
 
@@ -291,8 +295,7 @@ async function loadModel() {
   );
 }
 
-// ---------- OPEN REAR CAMERA ----------
-
+// REAR CAMERA
 async function openRearCamera() {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error("Camera access is not available in this browser.");
@@ -308,11 +311,10 @@ async function openRearCamera() {
   });
 
   const track = newStream.getVideoTracks()[0];
-
   const facingMode = track.getSettings?.().facingMode;
 
   if (facingMode === "user") {
-    newStream.getTracks().forEach(track => track.stop());
+    newStream.getTracks().forEach(t => t.stop());
     throw new Error("The rear camera could not be selected.");
   }
 
@@ -320,12 +322,10 @@ async function openRearCamera() {
   webcam.srcObject = stream;
 
   await webcam.play();
-
   return track;
 }
 
-// ---------- CHECK REAL CAMERA ZOOM ----------
-
+// NATIVE CAMERA ZOOM (PRESERVED)
 function detectNativeZoom(track) {
   zoomRange = null;
   zoomSelect.disabled = true;
@@ -358,7 +358,6 @@ function detectNativeZoom(track) {
 
   Array.from(zoomSelect.options).forEach(option => {
     const value = Number(option.value);
-
     option.disabled = value < min || value > max;
   });
 
@@ -367,9 +366,8 @@ function detectNativeZoom(track) {
 
   if (availableOptions.length === 0) {
     zoomRange = null;
-
     zoomStatus.textContent =
-      "Deze camera biedt de gekozen zoomstanden niet aan.";
+      "Deze camera biedt niet de gekozen zoomstanden aan.";
 
     return false;
   }
@@ -382,24 +380,20 @@ function detectNativeZoom(track) {
   zoomSelect.disabled = false;
 
   zoomStatus.textContent =
-    `Echte camerazoom beschikbaar: ${min}× tot ${max}×.`;
+    "Echte camerazoom beschikbaar. Kies je gewenste vergroting.";
 
   return true;
 }
-
-// ---------- APPLY REAL HARDWARE ZOOM ----------
 
 async function applyHardwareZoom(value) {
   if (!stream || !zoomRange) return;
 
   const track = stream.getVideoTracks()[0];
-
   const min = zoomRange.min;
   const max = zoomRange.max;
   const step = Number(zoomRange.step) || 0;
 
   let actualZoom = Number(value);
-
   actualZoom = Math.max(min, Math.min(max, actualZoom));
 
   if (step > 0) {
@@ -427,32 +421,441 @@ zoomSelect.addEventListener("change", async () => {
   await applyHardwareZoom(zoomSelect.value);
 });
 
-// ---------- CREATE RESULT ELEMENTS ----------
+// ======================================================
+// SLOT-MACHINE COLOUR WHEEL
+// ======================================================
 
-function createElement(tag, text, styles = {}) {
-  const element = document.createElement(tag);
+function createColorWheel(parent, title, colors, selectedName, onChange) {
+  const group = createElement("div", undefined, {
+    flex: "1 1 0",
+    minWidth: "0",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "6px"
+  });
 
-  if (text !== undefined) {
-    element.textContent = text;
+  group.appendChild(createElement("div", title, {
+    fontSize: "12px",
+    fontWeight: "700",
+    textAlign: "center",
+    minHeight: "30px"
+  }));
+
+  group.appendChild(createElement("div", "▲", {
+    fontSize: "11px",
+    color: "#64748b",
+    lineHeight: "12px"
+  }));
+
+  const wheelShell = createElement("div", undefined, {
+    position: "relative",
+    width: "100%",
+    maxWidth: "112px"
+  });
+
+  const viewport = createElement("div", undefined, {
+    height: `${WHEEL_ITEM_HEIGHT * 3}px`,
+    width: "100%",
+    overflowY: "auto",
+    overflowX: "hidden",
+    position: "relative",
+    borderRadius: "10px",
+    background: "#f1f5f9",
+    border: "1px solid #cbd5e1",
+    scrollSnapType: "y mandatory",
+    WebkitOverflowScrolling: "touch",
+    scrollbarWidth: "none",
+    overscrollBehaviorY: "contain",
+    touchAction: "pan-y"
+  });
+
+  viewport.setAttribute("role", "listbox");
+  viewport.setAttribute("aria-label", title);
+
+  // Empty space above the first colour.
+  viewport.appendChild(createElement("div", undefined, {
+    height: `${WHEEL_ITEM_HEIGHT}px`
+  }));
+
+  colors.forEach(color => {
+    const item = createElement("div", undefined, {
+      height: `${WHEEL_ITEM_HEIGHT}px`,
+      boxSizing: "border-box",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "6px",
+      padding: "0 4px",
+      scrollSnapAlign: "center",
+      scrollSnapStop: "always",
+      fontSize: "11px",
+      whiteSpace: "nowrap"
+    });
+
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-label", color.name);
+
+    const swatch = createElement("span", undefined, {
+      display: "inline-block",
+      width: "17px",
+      height: "25px",
+      flex: "0 0 17px",
+      borderRadius: "4px",
+      background: color.hex,
+      border: "1px solid rgba(0,0,0,0.2)"
+    });
+
+    const name = createElement("span", color.name, {
+      overflow: "hidden",
+      textOverflow: "ellipsis"
+    });
+
+    item.append(swatch, name);
+    viewport.appendChild(item);
+  });
+
+  // Empty space below the last colour.
+  viewport.appendChild(createElement("div", undefined, {
+    height: `${WHEEL_ITEM_HEIGHT}px`
+  }));
+
+  // Fixed selection window, stays in the centre while scrolling.
+  const selectionWindow = createElement("div", undefined, {
+    position: "absolute",
+    top: `${WHEEL_ITEM_HEIGHT + 1}px`,
+    left: "3px",
+    right: "3px",
+    height: `${WHEEL_ITEM_HEIGHT - 2}px`,
+    borderTop: "2px solid #2563eb",
+    borderBottom: "2px solid #2563eb",
+    borderRadius: "5px",
+    background: "rgba(37,99,235,0.05)",
+    pointerEvents: "none"
+  });
+
+  wheelShell.append(viewport, selectionWindow);
+  group.appendChild(wheelShell);
+
+  group.appendChild(createElement("div", "▼", {
+    fontSize: "11px",
+    color: "#64748b",
+    lineHeight: "12px"
+  }));
+
+  parent.appendChild(group);
+
+  let selectedIndex = Math.max(
+    0,
+    colors.findIndex(c => c.name === selectedName)
+  );
+
+  let scrollFrame = null;
+  let onChangeFrame = null;
+
+  function setSelectedIndex(index, smooth = false) {
+    const safeIndex = Math.max(
+      0,
+      Math.min(colors.length - 1, index)
+    );
+
+    selectedIndex = safeIndex;
+
+    viewport.scrollTo({
+      top: safeIndex * WHEEL_ITEM_HEIGHT,
+      behavior: smooth ? "smooth" : "auto"
+    });
+
+    if (onChangeFrame !== safeIndex) {
+      onChangeFrame = safeIndex;
+      onChange(colors[safeIndex]);
+    }
   }
 
-  Object.assign(element.style, styles);
+  viewport.addEventListener("scroll", () => {
+    if (scrollFrame !== null) {
+      cancelAnimationFrame(scrollFrame);
+    }
 
-  return element;
+    scrollFrame = requestAnimationFrame(() => {
+      const index = Math.max(
+        0,
+        Math.min(
+          colors.length - 1,
+          Math.round(viewport.scrollTop / WHEEL_ITEM_HEIGHT)
+        )
+      );
+
+      if (index !== selectedIndex) {
+        selectedIndex = index;
+        onChangeFrame = index;
+        onChange(colors[index]);
+      }
+    });
+  }, { passive: true });
+
+  requestAnimationFrame(() => {
+    setSelectedIndex(selectedIndex, false);
+  });
+
+  return {
+    setColor(name, smooth = false) {
+      const index = colors.findIndex(c => c.name === name);
+
+      if (index >= 0) {
+        setSelectedIndex(index, smooth);
+      }
+    }
+  };
 }
 
-// ---------- NORMALISE MODEL CLASS ----------
+// ======================================================
+// MANUAL RESISTOR EDITOR
+// ======================================================
 
-function normaliseClassName(name) {
-  const compactName = String(name)
-    .trim()
-    .toLowerCase()
-    .replace(/\s/g, "");
+function buildManualEditor(card, resistor) {
+  if (!resistor) return;
 
-  return CLASS_ALIASES[compactName] || compactName;
+  const section = createElement("section", undefined, {
+    marginTop: "22px",
+    paddingTop: "16px",
+    borderTop: "1px solid #e5e7eb"
+  });
+
+  section.appendChild(createElement(
+    "h3",
+    "Pas de kleurcode handmatig aan",
+    {
+      margin: "0 0 5px",
+      fontSize: "18px"
+    }
+  ));
+
+  section.appendChild(createElement(
+    "p",
+    "Scroll elke kolom omhoog of omlaag, zoals een slotmachine. De waarde past zich automatisch aan.",
+    {
+      margin: "0 0 14px",
+      fontSize: "13px",
+      lineHeight: "1.5",
+      color: "#64748b"
+    }
+  ));
+
+  const wheelsRow = createElement("div", undefined, {
+    display: "flex",
+    gap: "8px",
+    alignItems: "flex-start",
+    justifyContent: "space-between"
+  });
+
+  section.appendChild(wheelsRow);
+
+  // Start with the colour code suggested by the AI.
+  let first = FIRST_DIGIT_COLORS.find(
+    c => c.name === resistor.bands[0]
+  ) || FIRST_DIGIT_COLORS[0];
+
+  let second = SECOND_DIGIT_COLORS.find(
+    c => c.name === resistor.bands[1]
+  ) || SECOND_DIGIT_COLORS[0];
+
+  let multiplier = MULTIPLIER_COLORS.find(
+    c => c.name === resistor.bands[2]
+  ) || MULTIPLIER_COLORS[1];
+
+  // Result panel
+  const preview = createElement("div", undefined, {
+    marginTop: "16px",
+    padding: "13px",
+    borderRadius: "10px",
+    background: "#f8fafc",
+    border: "1px solid #e2e8f0"
+  });
+
+  const manualValueTitle = createElement(
+    "div",
+    "Handmatig ingestelde waarde",
+    {
+      fontSize: "12px",
+      fontWeight: "700",
+      color: "#64748b",
+      marginBottom: "5px"
+    }
+  );
+
+  const manualValue = createElement("div", "", {
+    fontSize: "27px",
+    fontWeight: "700",
+    color: "#166534"
+  });
+
+  const manualOhms = createElement("div", "", {
+    fontSize: "13px",
+    color: "#64748b",
+    marginTop: "2px"
+  });
+
+  const manualBands = createElement("div", undefined, {
+    display: "flex",
+    gap: "8px",
+    marginTop: "14px",
+    justifyContent: "space-between"
+  });
+
+  const manualNote = createElement("p", "", {
+    margin: "12px 0 0",
+    fontSize: "12px",
+    color: "#64748b",
+    lineHeight: "1.5"
+  });
+
+  preview.append(
+    manualValueTitle,
+    manualValue,
+    manualOhms,
+    manualBands,
+    manualNote
+  );
+
+  section.appendChild(preview);
+
+  const resetButton = document.createElement("button");
+  resetButton.type = "button";
+  resetButton.textContent = "↺ Herstel AI-kleurcode";
+
+  resetButton.style.cssText = `
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  `;
+
+  section.appendChild(resetButton);
+  card.appendChild(section);
+
+  let wheels = [];
+
+  // Calculate resistance from the selected colours.
+  function updateManualResult() {
+    const ohms =
+      (first.digit * 10 + second.digit) * multiplier.factor;
+
+    manualValue.textContent = formatResistance(ohms);
+
+    manualOhms.textContent =
+      `${new Intl.NumberFormat("nl-BE", {
+        maximumFractionDigits: 2
+      }).format(ohms)} Ohm`;
+
+    // Display all four bands.
+    const selectedBands = [
+      first,
+      second,
+      {
+        name: multiplier.name,
+        hex: multiplier.hex
+      },
+      {
+        name: "Goud",
+        hex: "#D4AF37"
+      }
+    ];
+
+    manualBands.replaceChildren();
+
+    selectedBands.forEach((band, index) => {
+      const bandBox = createElement("div", undefined, {
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        flex: "1",
+        minWidth: "0",
+        gap: "5px"
+      });
+
+      bandBox.appendChild(createElement("div", undefined, {
+        width: "100%",
+        height: "36px",
+        borderRadius: "5px",
+        background: band.hex,
+        border: "1px solid rgba(0,0,0,0.14)"
+      }));
+
+      bandBox.appendChild(createElement("span", band.name, {
+        fontSize: "11px",
+        fontWeight: "600",
+        textAlign: "center"
+      }));
+
+      bandBox.appendChild(createElement("span", `Band ${index + 1}`, {
+        fontSize: "10px",
+        color: "#64748b"
+      }));
+
+      manualBands.appendChild(bandBox);
+    });
+
+    manualNote.textContent =
+      "De vierde band blijft goud (vaste aanname: ±5% tolerantie). " +
+      "De handmatige waarde is berekend uit de gekozen kleuren en kan afwijken van de AI-voorspelling hierboven.";
+  }
+
+  // First colour wheel: first digit.
+  wheels.push(createColorWheel(
+    wheelsRow,
+    "1e cijfer",
+    FIRST_DIGIT_COLORS,
+    first.name,
+    color => {
+      first = color;
+      updateManualResult();
+    }
+  ));
+
+  // Second colour wheel: second digit.
+  wheels.push(createColorWheel(
+    wheelsRow,
+    "2e cijfer",
+    SECOND_DIGIT_COLORS,
+    second.name,
+    color => {
+      second = color;
+      updateManualResult();
+    }
+  ));
+
+  // Third colour wheel: multiplier.
+  wheels.push(createColorWheel(
+    wheelsRow,
+    "Vermenigvuldiger",
+    MULTIPLIER_COLORS,
+    multiplier.name,
+    color => {
+      multiplier = color;
+      updateManualResult();
+    }
+  ));
+
+  updateManualResult();
+
+  // Restore the original AI colour code.
+  resetButton.addEventListener("click", () => {
+    wheels[0].setColor(resistor.bands[0], true);
+    wheels[1].setColor(resistor.bands[1], true);
+    wheels[2].setColor(resistor.bands[2], true);
+  });
 }
 
-// ---------- DISPLAY PHOTO ANALYSIS ----------
+// ======================================================
+// DISPLAY AI PREDICTION
+// ======================================================
 
 function renderPrediction(predictions) {
   if (!Array.isArray(predictions) || predictions.length === 0) {
@@ -464,82 +867,67 @@ function renderPrediction(predictions) {
   );
 
   const best = sorted[0];
-
   const className = normaliseClassName(best.className);
   const resistor = RESISTORS[className];
-
   const percentage = best.probability * 100;
 
   const card = createElement("div", undefined, {
     padding: "16px",
-    marginTop: "16px",
+    marginTop: "14px",
     borderRadius: "12px",
     background: "#ffffff",
     border: "1px solid #e5e7eb",
     color: "#222"
   });
 
-  // Main result
-  card.appendChild(
-    createElement("p", "HERKEND RESULTAAT", {
-      fontSize: "11px",
-      fontWeight: "700",
-      letterSpacing: "1px",
-      color: "#777",
-      margin: "0 0 8px"
-    })
-  );
+  card.appendChild(createElement("p", "AI-HERKENNING", {
+    fontSize: "11px",
+    fontWeight: "700",
+    letterSpacing: "1px",
+    color: "#777",
+    margin: "0 0 8px"
+  }));
 
-  card.appendChild(
-    createElement(
-      "h2",
-      resistor ? resistor.value : best.className,
-      {
-        fontSize: "32px",
-        fontWeight: "700",
-        margin: "0 0 6px",
-        color: "#166534"
-      }
-    )
-  );
+  card.appendChild(createElement(
+    "h2",
+    resistor ? resistor.value : best.className,
+    {
+      fontSize: "32px",
+      fontWeight: "700",
+      margin: "0 0 6px",
+      color: "#166534"
+    }
+  ));
 
   if (resistor) {
-    card.appendChild(
-      createElement(
-        "p",
-        `${resistor.ohms.toLocaleString("nl-BE")} Ohm`,
-        {
-          fontSize: "15px",
-          margin: "0 0 16px",
-          color: "#666"
-        }
-      )
-    );
+    card.appendChild(createElement(
+      "p",
+      `${resistor.ohms.toLocaleString("nl-BE")} Ohm`,
+      {
+        fontSize: "15px",
+        margin: "0 0 16px",
+        color: "#666"
+      }
+    ));
   } else {
-    card.appendChild(
-      createElement(
-        "p",
-        "Deze klasse staat nog niet in de weerstandsvertaling: " +
-        best.className,
-        {
-          fontSize: "13px",
-          color: "#b45309"
-        }
-      )
-    );
+    card.appendChild(createElement(
+      "p",
+      `Onbekende modelklasse: ${best.className}`,
+      {
+        fontSize: "13px",
+        color: "#b45309"
+      }
+    ));
   }
 
-  // Model score
-  card.appendChild(
-    createElement(
-      "p",
-      `Modelscore: ${percentage.toFixed(1)}%`,
-      {
-        fontWeight: "600",
-        margin: "12px 0 7px"
-      }
-    )
-  );
+  card.appendChild(createElement(
+    "p",
+    `Modelscore: ${percentage.toFixed(1)}%`,
+    {
+      fontWeight: "600",
+      margin: "10px 0 7px"
+    }
+  ));
 
   const scoreBackground = createElement("div", undefined, {
     height: "9px",
@@ -548,129 +936,68 @@ function renderPrediction(predictions) {
     overflow: "hidden"
   });
 
-  const scoreBar = createElement("div", undefined, {
+  scoreBackground.appendChild(createElement("div", undefined, {
     height: "100%",
     width: `${Math.min(100, Math.max(0, percentage))}%`,
     background: percentage >= CONFIDENCE_WARNING_THRESHOLD * 100
       ? "#16a34a"
       : "#d97706",
     borderRadius: "20px"
-  });
+  }));
 
-  scoreBackground.appendChild(scoreBar);
   card.appendChild(scoreBackground);
 
-  // Low score warning
   if (best.probability < CONFIDENCE_WARNING_THRESHOLD) {
-    card.appendChild(
-      createElement(
-        "p",
-        "⚠️ Onzekere herkenning. Controleer de foto en probeer opnieuw.",
-        {
-          margin: "12px 0",
-          padding: "10px",
-          background: "#fff7ed",
-          borderRadius: "8px",
-          color: "#9a3412",
-          fontSize: "13px"
-        }
-      )
-    );
+    card.appendChild(createElement(
+      "p",
+      "⚠️ Onzekere herkenning. Controleer de kleurcode eventueel handmatig hieronder.",
+      {
+        margin: "12px 0",
+        padding: "10px",
+        background: "#fff7ed",
+        borderRadius: "8px",
+        color: "#9a3412",
+        fontSize: "13px"
+      }
+    ));
   }
 
-  // Four-band resistor colour code
   if (resistor) {
-    card.appendChild(
-      createElement("h3", "Kleurcode", {
-        margin: "20px 0 10px",
-        fontSize: "17px"
-      })
-    );
-
-    const bandContainer = createElement("div", undefined, {
-      display: "flex",
-      gap: "8px",
-      justifyContent: "space-between"
-    });
-
-    resistor.bands.forEach((band, index) => {
-      const bandWrapper = createElement("div", undefined, {
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        flex: "1",
-        gap: "7px"
-      });
-
-      const colorBand = createElement("div", undefined, {
-        height: "42px",
-        width: "100%",
-        background: band.hex,
-        borderRadius: "6px",
-        border: "1px solid rgba(0,0,0,0.12)"
-      });
-
-      const bandName = createElement(
-        "span",
-        band.name,
-        {
-          fontSize: "11px",
-          textAlign: "center",
-          fontWeight: "600"
-        }
-      );
-
-      const bandNumber = createElement(
-        "span",
-        `Band ${index + 1}`,
-        {
-          fontSize: "10px",
-          color: "#777"
-        }
-      );
-
-      bandWrapper.append(colorBand, bandName, bandNumber);
-      bandContainer.appendChild(bandWrapper);
-    });
-
-    card.appendChild(bandContainer);
-
-    card.appendChild(
-      createElement(
-        "p",
-        "De vierde band is goud (±5% tolerantie). " +
-        "Deze tolerantie is een vaste aanname en wordt niet door het AI-model herkend.",
-        {
-          fontSize: "12px",
-          color: "#777",
-          lineHeight: "1.5",
-          margin: "12px 0 0"
-        }
-      )
-    );
+    buildManualEditor(card, resistor);
+  } else {
+    card.appendChild(createElement(
+      "p",
+      "Voor deze modelklasse is nog geen startkleurcode ingesteld.",
+      {
+        fontSize: "13px",
+        color: "#b45309"
+      }
+    ));
   }
 
-  // Show all model predictions in a collapsible list.
+  // All AI predictions remain available.
   const details = createElement("details", undefined, {
     marginTop: "20px",
     borderTop: "1px solid #e5e7eb",
     paddingTop: "12px"
   });
 
-  details.appendChild(
-    createElement("summary", "Bekijk alle voorspellingen", {
+  details.appendChild(createElement(
+    "summary",
+    "Bekijk alle AI-voorspellingen",
+    {
       cursor: "pointer",
       fontWeight: "600",
       fontSize: "13px"
-    })
-  );
+    }
+  ));
 
   const predictionList = createElement("div", undefined, {
     marginTop: "12px"
   });
 
   sorted.forEach(prediction => {
-    const line = createElement(
+    predictionList.appendChild(createElement(
       "p",
       `${prediction.className}: ${(prediction.probability * 100).toFixed(1)}%`,
       {
@@ -678,9 +1005,7 @@ function renderPrediction(predictions) {
         margin: "7px 0",
         color: "#555"
       }
-    );
-
-    predictionList.appendChild(line);
+    ));
   });
 
   details.appendChild(predictionList);
@@ -689,8 +1014,7 @@ function renderPrediction(predictions) {
   labelContainer.replaceChildren(card);
 }
 
-// ---------- TAKE PHOTO AND ANALYSE ----------
-
+// TAKE PHOTO AND ANALYSE
 async function captureAndAnalyze() {
   if (!isRunning || isAnalyzing) return;
 
@@ -710,7 +1034,6 @@ async function captureAndAnalyze() {
   zoomSelect.disabled = true;
 
   try {
-    // Capture one still image from the live camera.
     capturedCanvas.width = webcam.videoWidth;
     capturedCanvas.height = webcam.videoHeight;
 
@@ -728,22 +1051,19 @@ async function captureAndAnalyze() {
       capturedCanvas.height
     );
 
-    // Show the captured photo instead of the live preview.
     webcam.style.display = "none";
     capturedCanvas.style.display = "block";
 
     captureStatus.textContent =
-      "Foto genomen. Je weerstand wordt geanalyseerd...";
+      "Foto genomen. De AI analyseert de weerstand...";
 
     labelContainer.textContent = "Bezig met analyseren...";
 
-    // Analyse the captured canvas, not the live video.
     const predictions = await model.predict(capturedCanvas);
-
     renderPrediction(predictions);
 
     captureStatus.textContent =
-      "Analyse voltooid. Bekijk je resultaat hieronder.";
+      "Analyse voltooid. Je kunt de kleurcode hieronder handmatig aanpassen.";
 
     captureBtn.style.display = "none";
     retakeBtn.style.display = "block";
@@ -766,8 +1086,7 @@ async function captureAndAnalyze() {
   }
 }
 
-// ---------- RETAKE PHOTO ----------
-
+// RETAKE PHOTO
 function retakePhoto() {
   if (!isRunning) return;
 
@@ -788,8 +1107,7 @@ function retakePhoto() {
     "Richt je camera op een weerstand en maak een nieuwe foto.";
 }
 
-// ---------- CAMERA START ----------
-
+// START SCANNER
 async function startScanner() {
   startBtn.disabled = true;
   captureBtn.disabled = true;
@@ -800,13 +1118,11 @@ async function startScanner() {
   try {
     await loadModel();
 
-    captureStatus.textContent =
-      "Achtercamera wordt gestart...";
+    captureStatus.textContent = "Achtercamera wordt gestart...";
 
     const track = await openRearCamera();
 
     isRunning = true;
-
     startBtn.textContent = "Stop camera";
 
     detectNativeZoom(track);
@@ -844,8 +1160,7 @@ async function startScanner() {
   }
 }
 
-// ---------- CAMERA STOP ----------
-
+// STOP CAMERA
 function stopVideoStream() {
   if (stream) {
     stream.getTracks().forEach(track => track.stop());
@@ -885,8 +1200,7 @@ function stopScanner() {
     "Start de camera opnieuw om een weerstand te scannen.";
 }
 
-// ---------- BUTTON EVENTS ----------
-
+// BUTTON EVENTS
 startBtn.addEventListener("click", () => {
   if (isRunning) {
     stopScanner();
@@ -896,9 +1210,6 @@ startBtn.addEventListener("click", () => {
 });
 
 captureBtn.addEventListener("click", captureAndAnalyze);
-
 retakeBtn.addEventListener("click", retakePhoto);
-
-// ---------- RELEASE CAMERA WHEN LEAVING ----------
 
 window.addEventListener("pagehide", stopScanner);
