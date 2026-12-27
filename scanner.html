@@ -1,42 +1,58 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Resistor Recognition | Resistor Lab</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body class="scanner-page">
-  
-<header class="scanner-header">
-  <a href="index.html" class="back-link">← Back to menu</a>
-  <h1>Resistor Recognition</h1>
-  <p>Scan a resistor and discover its resistance.</p>
-</header>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <main>
-    <!-- Camera / input feed -->
+  <title>Resistor Scanner | OHM.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="scanner-page">
+
+  <header class="scanner-header">
+
+    <div class="scanner-topbar">
+
+      <a href="index.html" class="scanner-brand">
+        <svg viewBox="0 0 52 40" aria-hidden="true">
+          <path d="M2 20 H10 L16 8 L25 32 L34 8 L42 20 H50"/>
+        </svg>
+        <span>OHM<span class="scanner-brand-dot">.</span></span>
+      </a>
+
+      <a href="index.html" class="scanner-back">Home</a>
+
+    </div>
+
+    <h1>Resistor Scanner</h1>
+
+  </header>
+
+  <main class="scanner-main">
+
     <section id="input-section">
-      <video id="webcam" autoplay playsinline></video>
+
+      <video id="webcam" autoplay muted playsinline></video>
       <canvas id="output-canvas"></canvas>
+
     </section>
 
-    <!-- Prediction / result display -->
     <section id="result-section">
       <div id="label-container"></div>
     </section>
 
-<button id="start-btn">Start scanner</button>
+    <!-- Only shown if automatic camera startup fails -->
+    <button id="start-btn" type="button" hidden>
+      Try again
+    </button>
+
   </main>
 
-  <footer>
-    <p>Built for the Technology-Driven Design module, University of Antwerp.</p>
-  </footer>
-
-  <!-- Teachable Machine library (remove if using Roboflow) -->
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
-
   <script src="script.js"></script>
+
 </body>
 </html>
