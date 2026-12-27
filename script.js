@@ -425,14 +425,18 @@ zoomSelect.addEventListener("change", async () => {
 // SLOT-MACHINE COLOUR WHEEL
 // ======================================================
 
+
 function createColorWheel(parent, title, colors, selectedName, onChange) {
+  const ITEM_HEIGHT = 42;
+  const VIEW_HEIGHT = ITEM_HEIGHT * 3;
+
   const group = createElement("div", undefined, {
     flex: "1 1 0",
     minWidth: "0",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    gap: "6px"
+    gap: "5px"
   });
 
   group.appendChild(createElement("div", title, {
@@ -442,65 +446,82 @@ function createColorWheel(parent, title, colors, selectedName, onChange) {
     minHeight: "30px"
   }));
 
-  group.appendChild(createElement("div", "▲", {
-    fontSize: "11px",
-    color: "#64748b",
-    lineHeight: "12px"
-  }));
+  // Arrow buttons
+  function makeArrow(symbol, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = symbol;
+    button.setAttribute("aria-label", label);
 
-  const wheelShell = createElement("div", undefined, {
-    position: "relative",
-    width: "100%",
-    maxWidth: "112px"
-  });
+    button.style.cssText = `
+      width: 100%;
+      max-width: 90px;
+      height: 30px;
+      border: none;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      touch-action: manipulation;
+    `;
 
+    return button;
+  }
+
+  const upButton = makeArrow("▲", `Vorige kleur: ${title}`);
+  const downButton = makeArrow("▼", `Volgende kleur: ${title}`);
+
+  // Wheel viewport
   const viewport = createElement("div", undefined, {
-    height: `${WHEEL_ITEM_HEIGHT * 3}px`,
-    width: "100%",
-    overflowY: "auto",
-    overflowX: "hidden",
     position: "relative",
+    width: "100%",
+    maxWidth: "112px",
+    height: `${VIEW_HEIGHT}px`,
+    overflow: "hidden",
     borderRadius: "10px",
     background: "#f1f5f9",
     border: "1px solid #cbd5e1",
-    scrollSnapType: "y mandatory",
-    WebkitOverflowScrolling: "touch",
-    scrollbarWidth: "none",
-    overscrollBehaviorY: "contain",
-    touchAction: "pan-y"
+    touchAction: "none",
+    userSelect: "none",
+    WebkitUserSelect: "none",
+    cursor: "grab"
   });
 
-  viewport.setAttribute("role", "listbox");
-  viewport.setAttribute("aria-label", title);
+  // Moving track
+  const track = createElement("div", undefined, {
+    position: "absolute",
+    top: "0",
+    left: "0",
+    right: "0",
+    width: "100%",
+    pointerEvents: "none",
+    willChange: "transform"
+  });
 
-  // Empty space above the first colour.
-  viewport.appendChild(createElement("div", undefined, {
-    height: `${WHEEL_ITEM_HEIGHT}px`
-  }));
+  track.style.height = `${colors.length * ITEM_HEIGHT}px`;
 
+  // Build all colour options
   colors.forEach(color => {
     const item = createElement("div", undefined, {
-      height: `${WHEEL_ITEM_HEIGHT}px`,
+      height: `${ITEM_HEIGHT}px`,
       boxSizing: "border-box",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      gap: "6px",
-      padding: "0 4px",
-      scrollSnapAlign: "center",
-      scrollSnapStop: "always",
+      gap: "5px",
+      padding: "0 3px",
       fontSize: "11px",
+      fontWeight: "500",
       whiteSpace: "nowrap"
     });
 
-    item.setAttribute("role", "option");
-    item.setAttribute("aria-label", color.name);
-
     const swatch = createElement("span", undefined, {
       display: "inline-block",
+      flex: "0 0 17px",
       width: "17px",
       height: "25px",
-      flex: "0 0 17px",
       borderRadius: "4px",
       background: color.hex,
       border: "1px solid rgba(0,0,0,0.2)"
@@ -512,98 +533,181 @@ function createColorWheel(parent, title, colors, selectedName, onChange) {
     });
 
     item.append(swatch, name);
-    viewport.appendChild(item);
+    track.appendChild(item);
   });
 
-  // Empty space below the last colour.
-  viewport.appendChild(createElement("div", undefined, {
-    height: `${WHEEL_ITEM_HEIGHT}px`
-  }));
+  viewport.appendChild(track);
 
-  // Fixed selection window, stays in the centre while scrolling.
+  // Highlight the currently selected colour
   const selectionWindow = createElement("div", undefined, {
     position: "absolute",
-    top: `${WHEEL_ITEM_HEIGHT + 1}px`,
-    left: "3px",
-    right: "3px",
-    height: `${WHEEL_ITEM_HEIGHT - 2}px`,
+    top: `${ITEM_HEIGHT}px`,
+    left: "2px",
+    right: "2px",
+    height: `${ITEM_HEIGHT}px`,
     borderTop: "2px solid #2563eb",
     borderBottom: "2px solid #2563eb",
     borderRadius: "5px",
     background: "rgba(37,99,235,0.05)",
-    pointerEvents: "none"
+    pointerEvents: "none",
+    boxSizing: "border-box"
   });
 
-  wheelShell.append(viewport, selectionWindow);
-  group.appendChild(wheelShell);
+  viewport.appendChild(selectionWindow);
 
-  group.appendChild(createElement("div", "▼", {
-    fontSize: "11px",
-    color: "#64748b",
-    lineHeight: "12px"
-  }));
+  group.append(
+    upButton,
+    viewport,
+    downButton
+  );
 
   parent.appendChild(group);
 
-  let selectedIndex = Math.max(
-    0,
-    colors.findIndex(c => c.name === selectedName)
+  // Initial selection
+  let selectedIndex = colors.findIndex(
+    color => color.name === selectedName
   );
 
-  let scrollFrame = null;
-  let onChangeFrame = null;
+  if (selectedIndex < 0) selectedIndex = 0;
 
-  function setSelectedIndex(index, smooth = false) {
-    const safeIndex = Math.max(
+  // Position the selected item in the centre
+  function renderWheel(smooth = true) {
+    const offset =
+      ITEM_HEIGHT - selectedIndex * ITEM_HEIGHT;
+
+    track.style.transition = smooth
+      ? "transform 160ms ease-out"
+      : "none";
+
+    track.style.transform = `translateY(${offset}px)`;
+  }
+
+  // Change selected colour
+  function setSelectedIndex(index, smooth = true, notify = true) {
+    const newIndex = Math.max(
       0,
       Math.min(colors.length - 1, index)
     );
 
-    selectedIndex = safeIndex;
+    const changed = newIndex !== selectedIndex;
 
-    viewport.scrollTo({
-      top: safeIndex * WHEEL_ITEM_HEIGHT,
-      behavior: smooth ? "smooth" : "auto"
-    });
+    selectedIndex = newIndex;
+    renderWheel(smooth);
 
-    if (onChangeFrame !== safeIndex) {
-      onChangeFrame = safeIndex;
-      onChange(colors[safeIndex]);
+    if (changed && notify) {
+      onChange(colors[selectedIndex]);
     }
   }
 
-  viewport.addEventListener("scroll", () => {
-    if (scrollFrame !== null) {
-      cancelAnimationFrame(scrollFrame);
-    }
-
-    scrollFrame = requestAnimationFrame(() => {
-      const index = Math.max(
-        0,
-        Math.min(
-          colors.length - 1,
-          Math.round(viewport.scrollTop / WHEEL_ITEM_HEIGHT)
-        )
-      );
-
-      if (index !== selectedIndex) {
-        selectedIndex = index;
-        onChangeFrame = index;
-        onChange(colors[index]);
-      }
-    });
-  }, { passive: true });
-
-  requestAnimationFrame(() => {
-    setSelectedIndex(selectedIndex, false);
+  // Arrow controls
+  upButton.addEventListener("click", () => {
+    setSelectedIndex(selectedIndex - 1);
   });
 
+  downButton.addEventListener("click", () => {
+    setSelectedIndex(selectedIndex + 1);
+  });
+
+  // Touch and mouse dragging
+  let dragStartY = null;
+  let dragStartIndex = 0;
+  let activePointerId = null;
+
+  viewport.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) {
+      return;
+    }
+
+    dragStartY = event.clientY;
+    dragStartIndex = selectedIndex;
+    activePointerId = event.pointerId;
+
+    viewport.style.cursor = "grabbing";
+    track.style.transition = "none";
+
+    try {
+      viewport.setPointerCapture(event.pointerId);
+    } catch (error) {
+      console.warn("Pointer capture unavailable:", error);
+    }
+
+    event.preventDefault();
+  });
+
+  viewport.addEventListener("pointermove", event => {
+    if (
+      dragStartY === null ||
+      event.pointerId !== activePointerId
+    ) {
+      return;
+    }
+
+    const movement = event.clientY - dragStartY;
+
+    const offset =
+      ITEM_HEIGHT -
+      dragStartIndex * ITEM_HEIGHT +
+      movement;
+
+    // Move the entire colour strip with the finger.
+    track.style.transform = `translateY(${offset}px)`;
+  });
+
+  function finishDrag(event, commit = true) {
+    if (
+      dragStartY === null ||
+      (event && event.pointerId !== activePointerId)
+    ) {
+      return;
+    }
+
+    let newIndex = dragStartIndex;
+
+    if (commit && event) {
+      const movement = event.clientY - dragStartY;
+      const steps = Math.round(movement / ITEM_HEIGHT);
+
+      newIndex = dragStartIndex - steps;
+    }
+
+    dragStartY = null;
+    activePointerId = null;
+
+    viewport.style.cursor = "grab";
+
+    // Snap to the closest colour.
+    setSelectedIndex(newIndex, true, true);
+  }
+
+  viewport.addEventListener("pointerup", event => {
+    finishDrag(event, true);
+  });
+
+  viewport.addEventListener("pointercancel", event => {
+    finishDrag(event, false);
+  });
+
+  // Support mouse-wheel scrolling as well.
+  viewport.addEventListener("wheel", event => {
+    event.preventDefault();
+
+    setSelectedIndex(
+      selectedIndex + (event.deltaY > 0 ? 1 : -1)
+    );
+  }, { passive: false });
+
+  // Initial position
+  renderWheel(false);
+
+  // Interface used by the reset button.
   return {
     setColor(name, smooth = false) {
-      const index = colors.findIndex(c => c.name === name);
+      const index = colors.findIndex(
+        color => color.name === name
+      );
 
       if (index >= 0) {
-        setSelectedIndex(index, smooth);
+        setSelectedIndex(index, smooth, true);
       }
     }
   };
