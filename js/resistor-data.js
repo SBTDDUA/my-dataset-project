@@ -41,16 +41,12 @@
   ];
 
   // Tolerance bands used in the quiz.
-  const toleranceColors = [
-    { name: "Brown", hex: "#8B4513", tolerance: 1, label: "±1%" },
-    { name: "Red", hex: "#D32F2F", tolerance: 2, label: "±2%" },
-    { name: "Green", hex: "#2E8B57", tolerance: 0.5, label: "±0.5%" },
-    { name: "Blue", hex: "#1976D2", tolerance: 0.25, label: "±0.25%" },
-    { name: "Violet", hex: "#7E57C2", tolerance: 0.1, label: "±0.1%" },
-    { name: "Grey", hex: "#808080", tolerance: 0.05, label: "±0.05%" },
-    { name: "Gold", hex: "#D4AF37", tolerance: 5, label: "±5%" },
-    { name: "Silver", hex: "#C0C0C0", tolerance: 10, label: "±10%" }
-  ];
+const toleranceColors = [
+  { name: "Brown", hex: "#8B4513", tolerance: 1, label: "±1%" },
+  { name: "Red", hex: "#D32F2F", tolerance: 2, label: "±2%" },
+  { name: "Gold", hex: "#D4AF37", tolerance: 5, label: "±5%" },
+  { name: "Silver", hex: "#C0C0C0", tolerance: 10, label: "±10%" }
+];
 
   // Curated selection of familiar E12 values.
   // Each value is represented by its 4-band colour code.
