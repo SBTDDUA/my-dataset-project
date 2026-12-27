@@ -1515,3 +1515,186 @@ footer {
     padding: 23px 3px;
   }
 }
+
+
+/* =================================
+   OHM — PIXEL HOMEPAGE
+================================= */
+
+.home-page {
+  --home-bg: #f7f7f4;
+  --home-text: #151923;
+  --home-blue: #304fe8;
+  --home-line: #deded9;
+
+  background: var(--home-bg);
+  color: var(--home-text);
+  font-family: "Silkscreen", monospace;
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* PIXEL FONT EVERYWHERE */
+
+.home-page,
+.home-page * {
+  font-family: "Silkscreen", monospace;
+  box-sizing: border-box;
+}
+
+/* HEADER */
+
+.home-page .home-header {
+  width: 88%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 75px 0 45px;
+  border: none;
+  text-align: left;
+}
+
+.home-page .brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* PIXEL RESISTOR LOGO */
+
+.home-page .brand-mark {
+  width: clamp(42px, 6vw, 65px);
+  height: auto;
+  fill: none;
+  stroke: var(--home-blue);
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  shape-rendering: crispEdges;
+}
+
+/* MAIN LOGO */
+
+.home-page .brand-name {
+  margin: 0;
+  color: var(--home-text);
+  font-size: clamp(52px, 10vw, 105px);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.home-page .brand-dot {
+  color: var(--home-blue);
+}
+
+/* DESCRIPTION */
+
+.home-page .home-description {
+  max-width: 780px;
+  margin: 32px 0 0 3px;
+  color: #656a73;
+  font-size: clamp(11px, 1.3vw, 15px);
+  line-height: 2.1;
+  font-weight: 400;
+}
+
+/* NAVIGATION */
+
+.home-page .home-main {
+  width: 88%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 35px 0 90px;
+}
+
+.home-page .home-navigation {
+  display: block;
+  border-top: 1px solid var(--home-line);
+}
+
+.home-page .home-link {
+  display: grid;
+  grid-template-columns: 65px 1fr 30px;
+  align-items: center;
+  gap: 20px;
+  padding: 29px 5px;
+  border-bottom: 1px solid var(--home-line);
+  color: var(--home-text);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.home-page .home-link:hover {
+  color: var(--home-blue);
+}
+
+/* NUMBERS */
+
+.home-page .home-number {
+  color: #85878d;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+/* NAVIGATION TEXT */
+
+.home-page .home-link-title {
+  font-size: clamp(13px, 1.8vw, 20px);
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0;
+}
+
+/* PIXEL ARROWS */
+
+.home-page .home-arrow {
+  width: 21px;
+  height: 21px;
+  fill: var(--home-blue);
+  stroke: none;
+  justify-self: end;
+  shape-rendering: crispEdges;
+  transition: transform 0.15s ease;
+}
+
+.home-page .home-link:hover .home-arrow {
+  transform: translate(3px, -3px);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+  .home-page .home-header {
+    padding-top: 55px;
+  }
+
+  .home-page .brand-lockup {
+    gap: 12px;
+  }
+
+  .home-page .home-description {
+    font-size: 11px;
+    line-height: 2;
+  }
+
+  .home-page .home-main {
+    padding-top: 25px;
+  }
+
+  .home-page .home-link {
+    grid-template-columns: 35px 1fr 22px;
+    gap: 10px;
+    padding: 23px 3px;
+  }
+
+  .home-page .home-link-title {
+    font-size: 12px;
+  }
+
+  .home-page .home-number {
+    font-size: 10px;
+  }
+
+}
+
