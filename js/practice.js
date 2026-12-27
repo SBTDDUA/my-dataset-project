@@ -44,55 +44,182 @@
       hex: "#CBD5E1"
     };
 
-    let currentQuestion = null;
-    let wheels = [];
-    let questionCount = 0;
-    let lastQuestionKey = "";
+let currentQuestion = null;
+let wheels = [];
+let questionCount = 0;
+
+// Randomised deck of resistor values
+let resistorDeck = [];
+
+// Remember the first two bands of the previous question
+let previousDigitPair = null;
+    
     let hasChecked = false;
 
     // --------------------------------------------------
     // RANDOM QUESTION GENERATOR
     // --------------------------------------------------
 
-    function randomItem(array) {
-      return array[Math.floor(Math.random() * array.length)];
+    
+// --------------------------------------------------
+// RANDOM QUESTION GENERATOR
+// Each resistor appears once per shuffled round.
+// The first two digit bands must change every time.
+// --------------------------------------------------
+
+function randomItem(array) {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+// Fisher-Yates shuffle
+function shuffleArray(array) {
+  const shuffled = [...array];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [shuffled[i], shuffled[j]] =
+      [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+}
+
+// Identify the two significant digit bands.
+function getDigitPair(resistor) {
+  return `${resistor.first}|${resistor.second}`;
+}
+
+// Create a shuffled deck where adjacent resistors
+// never have the same first AND second digit bands.
+function buildResistorDeck(previousPair) {
+
+  // Group resistors by their first two colour bands.
+  const grouped = new Map();
+
+  DATA.resistors.forEach(resistor => {
+
+    const key = getDigitPair(resistor);
+
+    if (!grouped.has(key)) {
+      grouped.set(key, []);
     }
 
-    function generateQuestion() {
+    grouped.get(key).push(resistor);
 
-      const possibleQuestions = [];
+  });
 
-      // Combine all common resistance values
-      // with the available tolerance bands.
-      DATA.resistors.forEach(resistor => {
+  // Shuffle the resistors inside each group.
+  const groups = Array.from(grouped.entries()).map(
+    ([key, items]) => ({
+      key,
+      items: shuffleArray(items)
+    })
+  );
 
-        DATA.toleranceColors.forEach(tolerance => {
+  const failedStates = new Set();
 
-          possibleQuestions.push({
-            resistor,
-            tolerance,
-            key: `${resistor.ohms}-${tolerance.name}`
-          });
+  // Find a valid random order of colour-band groups.
+  function findGroupOrder(counts, previousIndex) {
 
-        });
+    const remaining = counts.reduce(
+      (sum, count) => sum + count,
+      0
+    );
 
-      });
-
-      // Avoid immediately repeating the previous question.
-      const alternatives = possibleQuestions.filter(
-        question => question.key !== lastQuestionKey
-      );
-
-      const selected = randomItem(
-        alternatives.length > 0
-          ? alternatives
-          : possibleQuestions
-      );
-
-      lastQuestionKey = selected.key;
-
-      return selected;
+    if (remaining === 0) {
+      return [];
     }
+
+    const state = `${counts.join(",")}|${previousIndex}`;
+
+    if (failedStates.has(state)) {
+      return null;
+    }
+
+    // Never choose the group from the previous question.
+    let candidates = counts
+      .map((count, index) => ({ count, index }))
+      .filter(item =>
+        item.count > 0 &&
+        item.index !== previousIndex
+      );
+
+    // Randomise choices, while prioritising larger groups.
+    candidates = shuffleArray(candidates);
+
+    candidates.sort((a, b) => b.count - a.count);
+
+    for (const candidate of candidates) {
+
+      counts[candidate.index]--;
+
+      const rest = findGroupOrder(
+        counts,
+        candidate.index
+      );
+
+      counts[candidate.index]++;
+
+      if (rest !== null) {
+        return [candidate.index, ...rest];
+      }
+    }
+
+    failedStates.add(state);
+
+    return null;
+  }
+
+  // Also avoid matching the last question of the previous round.
+  const previousIndex = groups.findIndex(
+    group => group.key === previousPair
+  );
+
+  const groupOrder = findGroupOrder(
+    groups.map(group => group.items.length),
+    previousIndex
+  );
+
+  if (groupOrder === null) {
+    throw new Error(
+      "Could not create a valid random resistor sequence."
+    );
+  }
+
+  // Build the final deck.
+  const remainingItems = groups.map(
+    group => [...group.items]
+  );
+
+  return groupOrder.map(groupIndex =>
+    remainingItems[groupIndex].pop()
+  );
+}
+
+// Select the next question.
+function generateQuestion() {
+
+  // Create a new shuffled round when the deck is empty.
+  if (resistorDeck.length === 0) {
+    resistorDeck = buildResistorDeck(previousDigitPair);
+  }
+
+  // Every resistor is used once per round.
+  const resistor = resistorDeck.shift();
+
+  // Remember its first two digit bands.
+  previousDigitPair = getDigitPair(resistor);
+
+  // Tolerance is independently randomised.
+  const tolerance = randomItem(DATA.toleranceColors);
+
+  return {
+    resistor,
+    tolerance,
+    key: `${resistor.ohms}-${tolerance.name}`
+  };
+}
 
     // --------------------------------------------------
     // EXPECTED ANSWER
