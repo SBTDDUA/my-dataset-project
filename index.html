@@ -1,41 +1,130 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fundamentals Pipeline</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <header>
-    <h1>My Fundamentals Pipeline</h1>
-    <p>Replace this with a one-line description of your component/challenge.</p>
+  <title>My Fundamentals Pipeline | Resistor Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="home-page">
+
+  <header class="home-hero">
+    <div class="hero-inner">
+      <p class="eyebrow">WELCOME TO RESISTOR LAB</p>
+
+      <h1>My Fundamentals Pipeline</h1>
+
+      <p class="hero-subtitle">
+        Identify, understand and explore electronic resistors.
+      </p>
+    </div>
   </header>
 
-  <main>
-    <!-- Camera / input feed -->
-    <section id="input-section">
-      <video id="webcam" autoplay playsinline></video>
-      <canvas id="output-canvas"></canvas>
+  <main class="home-main">
+
+    <section class="welcome-section">
+      <p class="section-eyebrow">EXPLORE</p>
+
+      <h2>What would you like to do?</h2>
+
+      <p>
+        Choose one of the three modules to start exploring
+        the world of resistors.
+      </p>
     </section>
 
-    <!-- Prediction / result display -->
-    <section id="result-section">
-      <div id="label-container"></div>
-    </section>
+    <nav class="menu-grid" aria-label="Main menu">
 
-    <button id="start-btn">Start</button>
+      <!-- MODULE 1: RESISTOR RECOGNITION -->
+      <a href="scanner.html" class="menu-card scanner-card">
+
+        <div class="menu-card-top">
+          <span class="menu-icon">📷</span>
+          <span class="card-number">01</span>
+        </div>
+
+        <div class="menu-card-content">
+          <p class="card-category">IDENTIFY</p>
+
+          <h3>Resistor Recognition</h3>
+
+          <p>
+            Take a picture of a resistor and let AI identify
+            its resistance. Adjust the colour bands manually
+            when needed.
+          </p>
+        </div>
+
+        <span class="menu-card-link">
+          Open scanner <span>→</span>
+        </span>
+
+      </a>
+
+      <!-- MODULE 2: PRACTICE -->
+      <a href="practice.html" class="menu-card practice-card">
+
+        <div class="menu-card-top">
+          <span class="menu-icon">🎯</span>
+          <span class="card-number">02</span>
+        </div>
+
+        <div class="menu-card-content">
+          <p class="card-category">PRACTICE</p>
+
+          <h3>Test Your Knowledge</h3>
+
+          <p>
+            Test your knowledge of resistor colour codes
+            using interactive colour wheels and exercises.
+          </p>
+        </div>
+
+        <span class="menu-card-link">
+          Start practising <span>→</span>
+        </span>
+
+      </a>
+
+      <!-- MODULE 3: LEARN -->
+      <a href="learn.html" class="menu-card learn-card">
+
+        <div class="menu-card-top">
+          <span class="menu-icon">📚</span>
+          <span class="card-number">03</span>
+        </div>
+
+        <div class="menu-card-content">
+          <p class="card-category">DISCOVER</p>
+
+          <h3>Learn About Resistors</h3>
+
+          <p>
+            Explore resistor colour codes, different types
+            of resistors and their applications in circuits.
+          </p>
+        </div>
+
+        <span class="menu-card-link">
+          Explore theory <span>→</span>
+        </span>
+
+      </a>
+
+    </nav>
+
+    <p class="home-note">
+      A practical and interactive guide to electronic resistors.
+    </p>
+
   </main>
 
-  <footer>
-    <p>Built for the Technology-Driven Design module, University of Antwerp.</p>
+  <footer class="home-footer">
+    <p>RESISTOR LAB · IDENTIFY · PRACTICE · LEARN</p>
   </footer>
 
-  <!-- Teachable Machine library (remove if using Roboflow) -->
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
-
-  <script src="script.js"></script>
 </body>
 </html>
