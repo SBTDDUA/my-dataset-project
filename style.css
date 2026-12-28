@@ -2645,3 +2645,39 @@ footer {
     height: 36px !important;
   }
 }
+
+.scanner-page .scanner-wheel-viewport {
+  height: 108px !important;
+  min-height: 108px !important;
+  max-height: 108px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.scanner-page .scanner-wheel-track {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.scanner-page .scanner-wheel-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  flex: 0 0 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.scanner-page .scanner-wheel-selection {
+  height: 36px !important;
+  box-sizing: border-box !important;
+}
+
