@@ -1,12 +1,13 @@
 // ======================================================
 // OHM — QUIZ COLOUR WHEEL
 // Glossy resistor-style wheels with touch and mouse drag.
-// Each wheel contains colour bands only, without text labels.
+// Alignment is measured from the rendered CSS dimensions,
+// so desktop and mobile item heights always stay in sync.
 // ======================================================
 
 (function () {
-  const ITEM_HEIGHT = 48;
-  const VIEW_HEIGHT = ITEM_HEIGHT * 3;
+  const DEFAULT_ITEM_HEIGHT = 48;
+  const DEFAULT_VIEW_HEIGHT = DEFAULT_ITEM_HEIGHT * 3;
 
   function makeElement(tag, className) {
     const element = document.createElement(tag);
@@ -30,6 +31,8 @@
       Math.min(options.length - 1, Number(initialIndex) || 0)
     );
 
+    let rowHeight = DEFAULT_ITEM_HEIGHT;
+    let selectionTop = (DEFAULT_VIEW_HEIGHT - DEFAULT_ITEM_HEIGHT) / 2;
     let dragStartY = null;
     let dragStartIndex = 0;
     let activePointerId = null;
@@ -48,7 +51,7 @@
     viewport.setAttribute("tabindex", "0");
     viewport.setAttribute("aria-orientation", "vertical");
 
-    // Moving track
+    // Moving colour track
     const track = makeElement("div", "quiz-wheel-track");
 
     options.forEach(option => {
@@ -65,18 +68,32 @@
       track.appendChild(item);
     });
 
-    track.style.height = `${options.length * ITEM_HEIGHT}px`;
     viewport.appendChild(track);
 
-    // Fixed centre selection frame
+    // Fixed centre selection frame. Its exact dimensions are set after
+    // measuring the real rendered item and viewport heights below.
     const selection = makeElement("div", "quiz-wheel-selection");
+    selection.style.boxSizing = "border-box";
+    selection.style.right = "3px";
+    selection.style.left = "3px";
+    selection.style.transform = "none";
     viewport.appendChild(selection);
 
     group.appendChild(viewport);
     parent.appendChild(group);
 
+    function setStatus(status) {
+      viewport.classList.remove("is-correct", "is-wrong");
+
+      if (status === "correct") {
+        viewport.classList.add("is-correct");
+      } else if (status === "wrong") {
+        viewport.classList.add("is-wrong");
+      }
+    }
+
     function render(smooth = true) {
-      const offset = ITEM_HEIGHT - selectedIndex * ITEM_HEIGHT;
+      const offset = selectionTop - selectedIndex * rowHeight;
 
       track.style.transition = smooth
         ? "transform 150ms cubic-bezier(0.2, 0.75, 0.25, 1)"
@@ -92,10 +109,28 @@
         );
       }
 
-      viewport.setAttribute(
-        "aria-valuetext",
-        options[selectedIndex].name
-      );
+      viewport.setAttribute("aria-valuetext", options[selectedIndex].name);
+    }
+
+    // Measure the actual CSS dimensions. On mobile the CSS uses 46px rows,
+    // while desktop uses 48px. Never assume a fixed JS row height.
+    function measureAndRender(smooth = false) {
+      const firstItem = track.firstElementChild;
+      if (!firstItem) return;
+
+      const measuredRowHeight = firstItem.getBoundingClientRect().height;
+      const measuredViewportHeight = viewport.clientHeight;
+
+      if (measuredRowHeight > 0 && measuredViewportHeight > 0) {
+        rowHeight = measuredRowHeight;
+        selectionTop = (measuredViewportHeight - rowHeight) / 2;
+
+        track.style.height = `${options.length * rowHeight}px`;
+        selection.style.top = `${selectionTop}px`;
+        selection.style.height = `${rowHeight}px`;
+
+        render(smooth);
+      }
     }
 
     function setIndex(index, smooth = true, notify = true) {
@@ -121,6 +156,9 @@
     // Drag handling for touch and mouse
     viewport.addEventListener("pointerdown", event => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
+
+      // Re-measure immediately before dragging in case layout changed.
+      measureAndRender(false);
 
       dragStartY = event.clientY;
       dragStartIndex = selectedIndex;
@@ -148,9 +186,7 @@
 
       const movement = event.clientY - dragStartY;
       const offset =
-        ITEM_HEIGHT -
-        dragStartIndex * ITEM_HEIGHT +
-        movement;
+        selectionTop - dragStartIndex * rowHeight + movement;
 
       track.style.transform = `translate3d(0, ${offset}px, 0)`;
       event.preventDefault();
@@ -167,9 +203,8 @@
 
       const movement = event.clientY - dragStartY;
       const steps = commit
-        ? Math.round(movement / ITEM_HEIGHT)
+        ? Math.round(movement / rowHeight)
         : 0;
-
       const nextIndex = dragStartIndex - steps;
 
       dragStartY = null;
@@ -214,18 +249,16 @@
       }
     });
 
-    function setStatus(status) {
-      viewport.classList.remove("is-correct", "is-wrong");
+    // First measurement after insertion, then one more on the next frame
+    // to cover mobile Safari's deferred layout calculation.
+    track.style.height = `${options.length * DEFAULT_ITEM_HEIGHT}px`;
+    selection.style.top = `${selectionTop}px`;
+    selection.style.height = `${rowHeight}px`;
+    measureAndRender(false);
 
-      if (status === "correct") {
-        viewport.classList.add("is-correct");
-      } else if (status === "wrong") {
-        viewport.classList.add("is-wrong");
-      }
-    }
-
-    // Initial random position supplied by practice.js
-    render(false);
+    window.requestAnimationFrame(() => {
+      measureAndRender(false);
+    });
 
     return {
       getSelected() {
@@ -237,6 +270,10 @@
       setSelected(name, smooth = true) {
         const index = options.findIndex(option => option.name === name);
         if (index >= 0) setIndex(index, smooth, false);
+      },
+
+      refreshLayout() {
+        measureAndRender(false);
       }
     };
   };
