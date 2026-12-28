@@ -1876,3 +1876,6 @@ footer {
 
 }
 
+.scanner-page #start-btn[hidden] {
+  display: none !important;
+}
