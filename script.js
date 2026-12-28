@@ -1,1319 +1,799 @@
-
 // ======================================================
-// RESISTOR SCANNER
-// Photo recognition + native zoom + manual colour wheels
-// ======================================================
-
-// CLEAN UP OLD CONTROLS
-document.getElementById("camera-controls")?.remove();
-document.getElementById("capture-controls")?.remove();
-document.getElementById("captured-preview")?.remove();
-document.getElementById("switch-camera-btn")?.remove();
-
-const startBtn = document.getElementById("start-btn");
-const labelContainer = document.getElementById("label-container");
-const webcam = document.getElementById("webcam");
-const MODEL_URL = "./model/";
-
-if (!startBtn || !labelContainer || !webcam) {
-  throw new Error("Scanner HTML elements could not be found.");
-}
-
-// SETTINGS
-const CONFIDENCE_WARNING_THRESHOLD = 0.70;
-const WHEEL_ITEM_HEIGHT = 42;
-
-// COLOUR DATABASE
-const MULTIPLIER_COLORS = [
-  { name: "Zwart", hex: "#171717", factor: 1 },
-  { name: "Bruin", hex: "#8B4513", factor: 10 },
-  { name: "Rood", hex: "#D32F2F", factor: 100 },
-  { name: "Oranje", hex: "#F57C00", factor: 1000 },
-  { name: "Geel", hex: "#FBC02D", factor: 10000 },
-  { name: "Groen", hex: "#2E8B57", factor: 100000 },
-  { name: "Blauw", hex: "#1976D2", factor: 1000000 },
-  { name: "Violet", hex: "#7E57C2", factor: 10000000 },
-  { name: "Grijs", hex: "#808080", factor: 100000000 },
-  { name: "Wit", hex: "#F5F5F5", factor: 1000000000 },
-  { name: "Goud", hex: "#D4AF37", factor: 0.1 },
-  { name: "Zilver", hex: "#C0C0C0", factor: 0.01 }
-];
-
-const FIRST_DIGIT_COLORS = [
-  { name: "Bruin", hex: "#8B4513", digit: 1 },
-  { name: "Rood", hex: "#D32F2F", digit: 2 },
-  { name: "Oranje", hex: "#F57C00", digit: 3 },
-  { name: "Geel", hex: "#FBC02D", digit: 4 },
-  { name: "Groen", hex: "#2E8B57", digit: 5 },
-  { name: "Blauw", hex: "#1976D2", digit: 6 },
-  { name: "Violet", hex: "#7E57C2", digit: 7 },
-  { name: "Grijs", hex: "#808080", digit: 8 },
-  { name: "Wit", hex: "#F5F5F5", digit: 9 }
-];
-
-const SECOND_DIGIT_COLORS = [
-  { name: "Zwart", hex: "#171717", digit: 0 },
-  ...FIRST_DIGIT_COLORS
-];
-
-// AI CLASS DATABASE
-// Gold is the fixed fourth band (+/-5% assumption).
-
-const RESISTORS = {
-  "100": {
-    value: "100 Ω",
-    ohms: 100,
-    bands: ["Bruin", "Zwart", "Bruin", "Goud"]
-  },
-  "220": {
-    value: "220 Ω",
-    ohms: 220,
-    bands: ["Rood", "Rood", "Bruin", "Goud"]
-  },
-  "1k": {
-    value: "1 kΩ",
-    ohms: 1000,
-    bands: ["Bruin", "Zwart", "Rood", "Goud"]
-  },
-  "2k20": {
-    value: "2,2 kΩ",
-    ohms: 2200,
-    bands: ["Rood", "Rood", "Rood", "Goud"]
-  },
-  "4k7": {
-    value: "4,7 kΩ",
-    ohms: 4700,
-    bands: ["Geel", "Violet", "Rood", "Goud"]
-  },
-  "10k": {
-    value: "10 kΩ",
-    ohms: 10000,
-    bands: ["Bruin", "Zwart", "Oranje", "Goud"]
-  },
-  "22k": {
-    value: "22 kΩ",
-    ohms: 22000,
-    bands: ["Rood", "Rood", "Oranje", "Goud"]
-  },
-  "47k": {
-    value: "47 kΩ",
-    ohms: 47000,
-    bands: ["Geel", "Violet", "Oranje", "Goud"]
-  }
-};
-
-const CLASS_ALIASES = {
-  "2k2": "2k20",
-  "2k20": "2k20",
-  "2.2k": "2k20",
-  "2,2k": "2k20"
-};
-
-// GLOBAL STATE
-let model = null;
-let stream = null;
-let isRunning = false;
-let isAnalyzing = false;
-let zoomRange = null;
-
-// VIDEO SETUP
-webcam.setAttribute("playsinline", "");
-webcam.setAttribute("webkit-playsinline", "");
-webcam.muted = true;
-webcam.autoplay = true;
-webcam.style.transform = "none";
-webcam.style.width = "100%";
-webcam.style.maxWidth = "100%";
-
-// ---------- CAMERA GUIDANCE FRAME ----------
-
-
-// ---------- CAMERA GUIDANCE FRAME ----------
-
-const webcamFrameWrapper = document.createElement("div");
-webcamFrameWrapper.className = "scanner-camera-frame";
-
-webcamFrameWrapper.style.cssText = `
-  position: relative;
-  width: 100%;
-  max-width: 500px;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border-radius: 0;
-  line-height: 0;
-  margin: 0 auto;
-  background: #111;
-`;
-
-webcam.parentNode.insertBefore(webcamFrameWrapper, webcam);
-webcamFrameWrapper.appendChild(webcam);
-
-webcam.style.display = "block";
-webcam.style.position = "absolute";
-webcam.style.top = "0";
-webcam.style.left = "0";
-webcam.style.width = "100%";
-webcam.style.height = "100%";
-webcam.style.objectFit = "cover";
-webcam.style.objectPosition = "center";
-
-// Central horizontal guide
-
-const guideFrame = document.createElement("div");
-guideFrame.id = "guide-frame";
-
-guideFrame.style.cssText = `
-  position: absolute;
-  left: 10%;
-  top: 36%;
-  width: 80%;
-  height: 28%;
-  box-sizing: border-box;
-  border: 2px solid rgba(255,255,255,0.9);
-  border-radius: 0;
-  box-shadow: 0 0 0 999px rgba(0,0,0,0.14);
-  pointer-events: none;
-  z-index: 5;
-`;
-
-webcamFrameWrapper.appendChild(guideFrame);
-guideFrame.style.display = "none";
-
-// Camera guidance text
-
-const cameraHint = createElement(
-  "div",
-  "Centre the resistor • Keep it in focus • Use good lighting"
-);
-
-cameraHint.id = "camera-hint";
-cameraHint.className = "scanner-camera-hint";
-cameraHint.hidden = true;
-
-webcamFrameWrapper.appendChild(cameraHint);
-
-const originalWebcamDisplay = webcam.style.display;
-
-
-// GENERIC HELPERS
-function createElement(tag, text, styles = {}) {
-  const element = document.createElement(tag);
-
-  if (text !== undefined && text !== null) {
-    element.textContent = text;
-  }
-
-  Object.assign(element.style, styles);
-  return element;
-}
-
-function normaliseClassName(name) {
-  const compact = String(name)
-    .trim()
-    .toLowerCase()
-    .replace(/\s/g, "");
-
-  return CLASS_ALIASES[compact] || compact;
-}
-
-function formatResistance(ohms) {
-  const formatter = new Intl.NumberFormat("nl-BE", {
-    maximumFractionDigits: 2
-  });
-
-  if (ohms >= 1000000) {
-    return `${formatter.format(ohms / 1000000)} MΩ`;
-  }
-
-  if (ohms >= 1000) {
-    return `${formatter.format(ohms / 1000)} kΩ`;
-  }
-
-  return `${formatter.format(ohms)} Ω`;
-}
-
-// CAMERA CONTROLS
-
-// CAMERA CONTROLS
-
-const cameraControls = createElement("div");
-cameraControls.id = "camera-controls";
-cameraControls.className = "scanner-zoom";
-cameraControls.hidden = true;
-
-const zoomLabel = createElement("label", "Zoom");
-zoomLabel.htmlFor = "zoom-select";
-zoomLabel.className = "scanner-zoom-label";
-
-const zoomValue = createElement("output", "1×");
-zoomValue.className = "scanner-zoom-value";
-
-const zoomSelect = document.createElement("input");
-zoomSelect.type = "range";
-zoomSelect.id = "zoom-select";
-zoomSelect.className = "scanner-zoom-slider";
-zoomSelect.min = "1";
-zoomSelect.max = "5";
-zoomSelect.step = "0.1";
-zoomSelect.value = "1";
-zoomSelect.disabled = true;
-zoomSelect.setAttribute("aria-label", "Camera zoom");
-
-const zoomStatus = createElement("span", "");
-zoomStatus.id = "zoom-status";
-zoomStatus.className = "scanner-zoom-status";
-zoomStatus.setAttribute("aria-live", "polite");
-
-cameraControls.append(
-  zoomLabel,
-  zoomValue,
-  zoomSelect,
-  zoomStatus
-);
-
-webcamFrameWrapper.appendChild(cameraControls);
-
-// PHOTO CONTROLS
-
-const captureControls = createElement("div");
-captureControls.id = "capture-controls";
-captureControls.className = "scanner-capture-controls";
-captureControls.hidden = true;
-
-function styleButton(button) {
-  button.type = "button";
-  button.className = "scanner-action-button";
-}
-
-// Take photo
-
-const captureBtn = document.createElement("button");
-captureBtn.id = "capture-btn";
-captureBtn.textContent = "";
-captureBtn.setAttribute("aria-label", "Take photo");
-captureBtn.title = "Take photo";
-captureBtn.disabled = true;
-
-styleButton(captureBtn);
-captureBtn.classList.add("scanner-shutter");
-
-// Text underneath the shutter
-
-const captureLabel = createElement("span", "Take photo");
-captureLabel.className = "scanner-shutter-label";
-
-// Retake photo
-
-const retakeBtn = document.createElement("button");
-retakeBtn.id = "retake-btn";
-retakeBtn.textContent = "Retake photo";
-retakeBtn.disabled = true;
-retakeBtn.style.display = "none";
-
-styleButton(retakeBtn);
-retakeBtn.classList.add("scanner-retake");
-
-captureControls.append(
-  captureBtn,
-  captureLabel,
-  retakeBtn
-);
-
-webcamFrameWrapper.insertAdjacentElement(
-  "afterend",
-  captureControls
-);
-
-// CAPTURED PHOTO PREVIEW
-
-const capturedCanvas = document.createElement("canvas");
-capturedCanvas.id = "captured-preview";
-
-capturedCanvas.style.cssText = `
-  display: none;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  border-radius: 0;
-  margin-top: 12px;
-`;
-
-webcamFrameWrapper.insertAdjacentElement(
-  "afterend",
-  capturedCanvas
-);
-
-// STATUS MESSAGE
-
-const captureStatus = createElement("p", "");
-
-captureStatus.id = "capture-status";
-captureStatus.setAttribute("aria-live", "polite");
-
-captureControls.insertAdjacentElement(
-  "afterend",
-  captureStatus
-);
-
-
-// MODEL
-async function loadModel() {
-  if (model) return;
-
-  if (typeof tmImage === "undefined") {
-    throw new Error("Teachable Machine library could not be loaded.");
-  }
-
-  model = await tmImage.load(
-    MODEL_URL + "model.json",
-    MODEL_URL + "metadata.json"
-  );
-}
-
-// REAR CAMERA
-async function openRearCamera() {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    throw new Error("Camera access is not available in this browser.");
-  }
-
-  const newStream = await navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: {
-      facingMode: { exact: "environment" },
-      width: { ideal: 1920 },
-      height: { ideal: 1080 }
-    }
-  });
-
-  const track = newStream.getVideoTracks()[0];
-  const facingMode = track.getSettings?.().facingMode;
-
-  if (facingMode === "user") {
-    newStream.getTracks().forEach(t => t.stop());
-    throw new Error("The rear camera could not be selected.");
-  }
-
-  stream = newStream;
-  webcam.srcObject = stream;
-
-  await webcam.play();
-  return track;
-}
-
-// NATIVE CAMERA ZOOM (PRESERVED)
-
-function detectNativeZoom(track) {
-  zoomRange = null;
-  zoomSelect.disabled = true;
-  zoomStatus.textContent = "";
-  zoomValue.textContent = "—";
-
-  let capabilities = {};
-
-  try {
-    capabilities = track.getCapabilities
-      ? track.getCapabilities()
-      : {};
-  } catch (error) {
-    console.warn("Could not read camera capabilities:", error);
-  }
-
-  if (
-    !capabilities.zoom ||
-    typeof capabilities.zoom.min !== "number" ||
-    typeof capabilities.zoom.max !== "number" ||
-    capabilities.zoom.max <= capabilities.zoom.min
-  ) {
-    zoomStatus.textContent = "Zoom unavailable";
-    return false;
-  }
-
-  zoomRange = capabilities.zoom;
-
-  const min = zoomRange.min;
-  const max = zoomRange.max;
-  const step = Number(zoomRange.step) || 0;
-
-  let defaultZoom = Math.min(max, Math.max(min, 1));
-
-  if (step > 0) {
-    defaultZoom =
-      min + Math.round((defaultZoom - min) / step) * step;
-  }
-
-  zoomSelect.min = String(min);
-  zoomSelect.max = String(max);
-  zoomSelect.step = step > 0 ? String(step) : "any";
-  zoomSelect.value = String(defaultZoom);
-
-  zoomSelect.disabled = false;
-  zoomValue.textContent = `${defaultZoom.toFixed(1)}×`;
-
-  return true;
-}
-
-
-
-async function applyHardwareZoom(value) {
-  if (!stream || !zoomRange) return;
-
-  const track = stream.getVideoTracks()[0];
-  const min = zoomRange.min;
-  const max = zoomRange.max;
-  const step = Number(zoomRange.step) || 0;
-
-  let actualZoom = Number(value);
-
-  actualZoom = Math.max(min, Math.min(max, actualZoom));
-
-  if (step > 0) {
-    actualZoom =
-      min + Math.round((actualZoom - min) / step) * step;
-  }
-
-  try {
-    await track.applyConstraints({
-      advanced: [{ zoom: actualZoom }]
-    });
-
-    zoomSelect.value = String(actualZoom);
-    zoomValue.textContent = `${actualZoom.toFixed(1)}×`;
-    zoomStatus.textContent = "";
-
-  } catch (error) {
-    console.error("Hardware zoom failed:", error);
-    zoomStatus.textContent = "Could not change zoom.";
-  }
-}
-
-zoomSelect.addEventListener("input", () => {
-  zoomValue.textContent =
-    `${Number(zoomSelect.value).toFixed(1)}×`;
-});
-
-zoomSelect.addEventListener("change", async () => {
-  await applyHardwareZoom(zoomSelect.value);
-});
-
-
-// ======================================================
-// SLOT-MACHINE COLOUR WHEEL
+// OHM — RESISTOR SCANNER
+// Automatic camera, square capture, AI recognition and
+// editable four-band colour code.
 // ======================================================
 
-
-function createColorWheel(parent, title, colors, selectedName, onChange) {
-  const ITEM_HEIGHT = 42;
-  const VIEW_HEIGHT = ITEM_HEIGHT * 3;
-
-  const group = createElement("div", undefined, {
-    flex: "1 1 0",
-    minWidth: "0",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "5px"
-  });
-
-  group.appendChild(createElement("div", title, {
-    fontSize: "12px",
-    fontWeight: "700",
-    textAlign: "center",
-    minHeight: "30px"
-  }));
-
-  // Arrow buttons
-  function makeArrow(symbol, label) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = symbol;
-    button.setAttribute("aria-label", label);
-
-    button.style.cssText = `
-      width: 100%;
-      max-width: 90px;
-      height: 30px;
-      border: none;
-      border-radius: 6px;
-      background: #e2e8f0;
-      color: #334155;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-      touch-action: manipulation;
-    `;
-
-    return button;
-  }
-
-  const upButton = makeArrow("▲", `Vorige kleur: ${title}`);
-  const downButton = makeArrow("▼", `Volgende kleur: ${title}`);
-
-  // Wheel viewport
-  const viewport = createElement("div", undefined, {
-    position: "relative",
-    width: "100%",
-    maxWidth: "112px",
-    height: `${VIEW_HEIGHT}px`,
-    overflow: "hidden",
-    borderRadius: "10px",
-    background: "#f1f5f9",
-    border: "1px solid #cbd5e1",
-    touchAction: "none",
-    userSelect: "none",
-    WebkitUserSelect: "none",
-    cursor: "grab"
-  });
-
-  // Moving track
-  const track = createElement("div", undefined, {
-    position: "absolute",
-    top: "0",
-    left: "0",
-    right: "0",
-    width: "100%",
-    pointerEvents: "none",
-    willChange: "transform"
-  });
-
-  track.style.height = `${colors.length * ITEM_HEIGHT}px`;
-
-  // Build all colour options
-  colors.forEach(color => {
-    const item = createElement("div", undefined, {
-      height: `${ITEM_HEIGHT}px`,
-      boxSizing: "border-box",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: "5px",
-      padding: "0 3px",
-      fontSize: "11px",
-      fontWeight: "500",
-      whiteSpace: "nowrap"
-    });
-
-    const swatch = createElement("span", undefined, {
-      display: "inline-block",
-      flex: "0 0 17px",
-      width: "17px",
-      height: "25px",
-      borderRadius: "4px",
-      background: color.hex,
-      border: "1px solid rgba(0,0,0,0.2)"
-    });
-
-    const name = createElement("span", color.name, {
-      overflow: "hidden",
-      textOverflow: "ellipsis"
-    });
-
-    item.append(swatch, name);
-    track.appendChild(item);
-  });
-
-  viewport.appendChild(track);
-
-  // Highlight the currently selected colour
-  const selectionWindow = createElement("div", undefined, {
-    position: "absolute",
-    top: `${ITEM_HEIGHT}px`,
-    left: "2px",
-    right: "2px",
-    height: `${ITEM_HEIGHT}px`,
-    borderTop: "2px solid #2563eb",
-    borderBottom: "2px solid #2563eb",
-    borderRadius: "5px",
-    background: "rgba(37,99,235,0.05)",
-    pointerEvents: "none",
-    boxSizing: "border-box"
-  });
-
-  viewport.appendChild(selectionWindow);
-
-  group.append(
-    upButton,
-    viewport,
-    downButton
-  );
-
-  parent.appendChild(group);
-
-  // Initial selection
-  let selectedIndex = colors.findIndex(
-    color => color.name === selectedName
-  );
-
-  if (selectedIndex < 0) selectedIndex = 0;
-
-  // Position the selected item in the centre
-  function renderWheel(smooth = true) {
-    const offset =
-      ITEM_HEIGHT - selectedIndex * ITEM_HEIGHT;
-
-    track.style.transition = smooth
-      ? "transform 160ms ease-out"
-      : "none";
-
-    track.style.transform = `translateY(${offset}px)`;
-  }
-
-  // Change selected colour
-  function setSelectedIndex(index, smooth = true, notify = true) {
-    const newIndex = Math.max(
-      0,
-      Math.min(colors.length - 1, index)
-    );
-
-    const changed = newIndex !== selectedIndex;
-
-    selectedIndex = newIndex;
-    renderWheel(smooth);
-
-    if (changed && notify) {
-      onChange(colors[selectedIndex]);
-    }
-  }
-
-  // Arrow controls
-  upButton.addEventListener("click", () => {
-    setSelectedIndex(selectedIndex - 1);
-  });
-
-  downButton.addEventListener("click", () => {
-    setSelectedIndex(selectedIndex + 1);
-  });
-
-  // Touch and mouse dragging
-  let dragStartY = null;
-  let dragStartIndex = 0;
-  let activePointerId = null;
-
-  viewport.addEventListener("pointerdown", event => {
-    if (event.pointerType === "mouse" && event.button !== 0) {
-      return;
-    }
-
-    dragStartY = event.clientY;
-    dragStartIndex = selectedIndex;
-    activePointerId = event.pointerId;
-
-    viewport.style.cursor = "grabbing";
-    track.style.transition = "none";
-
-    try {
-      viewport.setPointerCapture(event.pointerId);
-    } catch (error) {
-      console.warn("Pointer capture unavailable:", error);
-    }
-
-    event.preventDefault();
-  });
-
-  viewport.addEventListener("pointermove", event => {
-    if (
-      dragStartY === null ||
-      event.pointerId !== activePointerId
-    ) {
-      return;
-    }
-
-    const movement = event.clientY - dragStartY;
-
-    const offset =
-      ITEM_HEIGHT -
-      dragStartIndex * ITEM_HEIGHT +
-      movement;
-
-    // Move the entire colour strip with the finger.
-    track.style.transform = `translateY(${offset}px)`;
-  });
-
-  function finishDrag(event, commit = true) {
-    if (
-      dragStartY === null ||
-      (event && event.pointerId !== activePointerId)
-    ) {
-      return;
-    }
-
-    let newIndex = dragStartIndex;
-
-    if (commit && event) {
-      const movement = event.clientY - dragStartY;
-      const steps = Math.round(movement / ITEM_HEIGHT);
-
-      newIndex = dragStartIndex - steps;
-    }
-
-    dragStartY = null;
-    activePointerId = null;
-
-    viewport.style.cursor = "grab";
-
-    // Snap to the closest colour.
-    setSelectedIndex(newIndex, true, true);
-  }
-
-  viewport.addEventListener("pointerup", event => {
-    finishDrag(event, true);
-  });
-
-  viewport.addEventListener("pointercancel", event => {
-    finishDrag(event, false);
-  });
-
-  // Support mouse-wheel scrolling as well.
-  viewport.addEventListener("wheel", event => {
-    event.preventDefault();
-
-    setSelectedIndex(
-      selectedIndex + (event.deltaY > 0 ? 1 : -1)
-    );
-  }, { passive: false });
-
-  // Initial position
-  renderWheel(false);
-
-  // Interface used by the reset button.
-  return {
-    setColor(name, smooth = false) {
-      const index = colors.findIndex(
-        color => color.name === name
-      );
-
-      if (index >= 0) {
-        setSelectedIndex(index, smooth, true);
-      }
-    }
-  };
-}
-
-// ======================================================
-// MANUAL RESISTOR EDITOR
-// ======================================================
-
-function buildManualEditor(card, resistor) {
-
-  const section = createElement("section", undefined, {
-    marginTop: "15px",
-    padding: "14px",
-    borderRadius: "12px",
-    background: "#ffffff",
-    color: "#222"
-  });
-
-  section.appendChild(createElement(
-    "h3",
-    "Kleurcode",
-    {
-      textAlign: "center",
-      fontSize: "19px",
-      margin: "0 0 5px"
-    }
-  ));
-
-  section.appendChild(createElement(
-    "p",
-    "Veeg omhoog of omlaag om de kleuren aan te passen.",
-    {
-      textAlign: "center",
-      fontSize: "12px",
-      color: "#777",
-      margin: "0 0 15px"
-    }
-  ));
-
-  // Four bands displayed side by side
-  const wheelsRow = createElement("div", undefined, {
-    display: "grid",
-    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-    gap: "6px",
-    width: "100%",
-    alignItems: "start"
-  });
-
-  let first = FIRST_DIGIT_COLORS.find(
-    c => c.name === resistor.bands[0]
-  ) || FIRST_DIGIT_COLORS[0];
-
-  let second = SECOND_DIGIT_COLORS.find(
-    c => c.name === resistor.bands[1]
-  ) || SECOND_DIGIT_COLORS[0];
-
-  let multiplier = MULTIPLIER_COLORS.find(
-    c => c.name === resistor.bands[2]
-  ) || MULTIPLIER_COLORS[1];
-
-  // First three editable bands
-  createColorWheel(
-    wheelsRow,
-    "Band 1",
-    FIRST_DIGIT_COLORS,
-    first.name,
-    color => {
-      first = color;
-      updateResistance();
-    }
-  );
-
-  createColorWheel(
-    wheelsRow,
-    "Band 2",
-    SECOND_DIGIT_COLORS,
-    second.name,
-    color => {
-      second = color;
-      updateResistance();
-    }
-  );
-
-  createColorWheel(
-    wheelsRow,
-    "Band 3",
-    MULTIPLIER_COLORS,
-    multiplier.name,
-    color => {
-      multiplier = color;
-      updateResistance();
-    }
-  );
-
-  // Fourth band: fixed gold
-  const goldGroup = createElement("div", undefined, {
-    minWidth: "0",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "5px"
-  });
-
-  goldGroup.appendChild(createElement(
-    "div",
-    "Band 4",
-    {
-      fontSize: "12px",
-      fontWeight: "700",
-      minHeight: "30px",
-      textAlign: "center"
-    }
-  ));
-
-  goldGroup.appendChild(createElement(
-    "div",
-    "VAST",
-    {
-      height: "30px",
-      fontSize: "10px",
-      fontWeight: "700",
-      color: "#888",
-      display: "flex",
-      alignItems: "center"
-    }
-  ));
-
-  const goldViewport = createElement("div", undefined, {
-    height: "126px",
-    width: "100%",
-    maxWidth: "112px",
-    background: "#f1f5f9",
-    border: "1px solid #cbd5e1",
-    borderRadius: "10px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center"
-  });
-
-  const goldBand = createElement("div", undefined, {
-    width: "70%",
-    height: "42px",
-    background: "#D4AF37",
-    borderRadius: "5px",
-    border: "2px solid #2563eb"
-  });
-
-  goldViewport.appendChild(goldBand);
-  goldGroup.appendChild(goldViewport);
-
-  goldGroup.appendChild(createElement(
-    "div",
-    "Goud",
-    {
-      height: "30px",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: "11px",
-      fontWeight: "600"
-    }
-  ));
-
-  wheelsRow.appendChild(goldGroup);
-  section.appendChild(wheelsRow);
-
-  // The one and only final resistance result
-  const resultPanel = createElement("div", undefined, {
-    marginTop: "22px",
-    padding: "18px",
-    textAlign: "center",
-    background: "#f1f5f9",
-    borderRadius: "12px"
-  });
-
-  resultPanel.appendChild(createElement(
-    "div",
-    "WEERSTANDSWAARDE",
-    {
-      fontSize: "11px",
-      fontWeight: "700",
-      letterSpacing: "1px",
-      color: "#64748b",
-      marginBottom: "7px"
-    }
-  ));
-
-  const finalValue = createElement("div", "", {
-    fontSize: "34px",
-    fontWeight: "700",
-    color: "#166534"
-  });
-
-  resultPanel.appendChild(finalValue);
-  section.appendChild(resultPanel);
-
-  // Calculate the resistance from the selected colours
-  function updateResistance() {
-    const ohms =
-      (first.digit * 10 + second.digit) * multiplier.factor;
-
-    finalValue.textContent = formatResistance(ohms);
-  }
-
-  updateResistance();
-
-  card.appendChild(section);
-}
-
-// ======================================================
-// DISPLAY AI PREDICTION
-// ======================================================
-
-function renderPrediction(predictions) {
-
-  if (!Array.isArray(predictions) || predictions.length === 0) {
-    throw new Error("No predictions returned.");
-  }
-
-  const sorted = [...predictions].sort(
-    (a, b) => b.probability - a.probability
-  );
-
-  const best = sorted[0];
-
-  const className = normaliseClassName(best.className);
-  const resistor = RESISTORS[className];
-
-  const card = createElement("div", undefined, {
-    width: "100%",
-    boxSizing: "border-box",
-    marginTop: "14px"
-  });
-
-  if (!resistor) {
-    card.appendChild(createElement(
-      "p",
-      "De herkende weerstand kon niet worden vertaald. Controleer je modelklassen.",
-      {
-        color: "#b45309",
-        padding: "12px"
-      }
-    ));
-  } else {
-    // AI result is used only to initialise the editable colour code.
-    // The user sees only one final resistance value.
-    buildManualEditor(card, resistor);
-  }
-
-  labelContainer.style.width = "100%";
-  labelContainer.style.textAlign = "left";
-  labelContainer.replaceChildren(card);
-}
-
-// TAKE PHOTO AND ANALYSE
-
-// ---------- CAMERA SHUTTER SOUND ----------
-
-let shutterAudioContext = null;
-
-function playShutterSound() {
-  try {
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioContextClass) return;
-
-    if (!shutterAudioContext) {
-      shutterAudioContext = new AudioContextClass();
-    }
-
-    if (shutterAudioContext.state === "suspended") {
-      shutterAudioContext.resume();
-    }
-
-    const now = shutterAudioContext.currentTime;
-
-    const oscillator = shutterAudioContext.createOscillator();
-    const gain = shutterAudioContext.createGain();
-
-    oscillator.type = "triangle";
-    oscillator.frequency.setValueAtTime(1100, now);
-    oscillator.frequency.exponentialRampToValueAtTime(
-      500,
-      now + 0.07
-    );
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.06, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
-
-    oscillator.connect(gain);
-    gain.connect(shutterAudioContext.destination);
-
-    oscillator.start(now);
-    oscillator.stop(now + 0.09);
-
-  } catch (error) {
-    console.log("Shutter sound unavailable:", error);
-  }
-}
-
-async function captureAndAnalyze() {
-  if (!isRunning || isAnalyzing) return;
-
-  if (
-    webcam.readyState < 2 ||
-    !webcam.videoWidth ||
-    !webcam.videoHeight
-  ) {
-    captureStatus.textContent =
-      "De camera is nog niet klaar. Probeer opnieuw.";
+(() => {
+  "use strict";
+
+  // ----------------------------------------------------
+  // REQUIRED PAGE ELEMENTS
+  // ----------------------------------------------------
+  const startBtn = document.getElementById("start-btn");
+  const labelContainer = document.getElementById("label-container");
+  const webcam = document.getElementById("webcam");
+  const inputSection = document.getElementById("input-section");
+  const resultSection = document.getElementById("result-section");
+
+  if (!startBtn || !labelContainer || !webcam || !inputSection || !resultSection) {
+    console.error("OHM scanner: required HTML elements are missing.");
     return;
   }
 
-  isAnalyzing = true;
-  captureBtn.disabled = true;
-  retakeBtn.disabled = true;
-  zoomSelect.disabled = true;
+  // Remove controls left behind by an older version of the script.
+  ["camera-controls", "capture-controls", "captured-preview", "switch-camera-btn"].forEach((id) => {
+    document.getElementById(id)?.remove();
+  });
 
-  try {
-    capturedCanvas.width = webcam.videoWidth;
-    capturedCanvas.height = webcam.videoHeight;
+  const MODEL_URL = "./model/";
+  const ITEM_HEIGHT = 48;
 
-    const context = capturedCanvas.getContext("2d");
+  // ----------------------------------------------------
+  // COLOUR DATA
+  // ----------------------------------------------------
+  const MULTIPLIER_COLORS = [
+    { name: "Black", hex: "#171717", factor: 1 },
+    { name: "Brown", hex: "#8B4513", factor: 10 },
+    { name: "Red", hex: "#D32F2F", factor: 100 },
+    { name: "Orange", hex: "#F57C00", factor: 1000 },
+    { name: "Yellow", hex: "#FBC02D", factor: 10000 },
+    { name: "Green", hex: "#2E8B57", factor: 100000 },
+    { name: "Blue", hex: "#1976D2", factor: 1000000 },
+    { name: "Violet", hex: "#7E57C2", factor: 10000000 },
+    { name: "Grey", hex: "#808080", factor: 100000000 },
+    { name: "White", hex: "#F5F5F5", factor: 1000000000 },
+    { name: "Gold", hex: "#D4AF37", factor: 0.1 },
+    { name: "Silver", hex: "#C0C0C0", factor: 0.01 }
+  ];
 
-    if (!context) {
-      throw new Error("Could not create the photo canvas.");
+  const FIRST_DIGIT_COLORS = [
+    { name: "Brown", hex: "#8B4513", digit: 1 },
+    { name: "Red", hex: "#D32F2F", digit: 2 },
+    { name: "Orange", hex: "#F57C00", digit: 3 },
+    { name: "Yellow", hex: "#FBC02D", digit: 4 },
+    { name: "Green", hex: "#2E8B57", digit: 5 },
+    { name: "Blue", hex: "#1976D2", digit: 6 },
+    { name: "Violet", hex: "#7E57C2", digit: 7 },
+    { name: "Grey", hex: "#808080", digit: 8 },
+    { name: "White", hex: "#F5F5F5", digit: 9 }
+  ];
+
+  const SECOND_DIGIT_COLORS = [
+    { name: "Black", hex: "#171717", digit: 0 },
+    ...FIRST_DIGIT_COLORS
+  ];
+
+  // Teachable Machine classes and their four-band colour codes.
+  const RESISTORS = {
+    "100": {
+      value: "100 Ω",
+      ohms: 100,
+      bands: ["Brown", "Black", "Brown", "Gold"]
+    },
+    "220": {
+      value: "220 Ω",
+      ohms: 220,
+      bands: ["Red", "Red", "Brown", "Gold"]
+    },
+    "1k": {
+      value: "1 kΩ",
+      ohms: 1000,
+      bands: ["Brown", "Black", "Red", "Gold"]
+    },
+    "2k20": {
+      value: "2.2 kΩ",
+      ohms: 2200,
+      bands: ["Red", "Red", "Red", "Gold"]
+    },
+    "4k7": {
+      value: "4.7 kΩ",
+      ohms: 4700,
+      bands: ["Yellow", "Violet", "Red", "Gold"]
+    },
+    "10k": {
+      value: "10 kΩ",
+      ohms: 10000,
+      bands: ["Brown", "Black", "Orange", "Gold"]
+    },
+    "22k": {
+      value: "22 kΩ",
+      ohms: 22000,
+      bands: ["Red", "Red", "Orange", "Gold"]
+    },
+    "47k": {
+      value: "47 kΩ",
+      ohms: 47000,
+      bands: ["Yellow", "Violet", "Orange", "Gold"]
     }
-playShutterSound();
-    context.drawImage(
-      webcam,
-      0,
-      0,
-      capturedCanvas.width,
-      capturedCanvas.height
+  };
+
+  const CLASS_ALIASES = {
+    "2k2": "2k20",
+    "2k20": "2k20",
+    "2.2k": "2k20",
+    "2,2k": "2k20"
+  };
+
+  // ----------------------------------------------------
+  // STATE
+  // ----------------------------------------------------
+  let model = null;
+  let stream = null;
+  let zoomRange = null;
+  let isRunning = false;
+  let isAnalyzing = false;
+  let startupPromise = null;
+
+  // Prevent a browser autoplay request from racing with video.play().
+  webcam.autoplay = false;
+  webcam.removeAttribute("autoplay");
+  webcam.muted = true;
+  webcam.playsInline = true;
+  webcam.setAttribute("playsinline", "");
+  webcam.setAttribute("webkit-playsinline", "");
+  webcam.style.width = "100%";
+  webcam.style.height = "100%";
+  webcam.style.objectFit = "cover";
+  webcam.style.objectPosition = "center";
+
+  // ----------------------------------------------------
+  // SMALL DOM HELPERS
+  // ----------------------------------------------------
+  function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function formatResistance(ohms) {
+    const number = new Intl.NumberFormat("en-GB", {
+      maximumFractionDigits: 2
+    });
+
+    if (ohms >= 1000000) return `${number.format(ohms / 1000000)} MΩ`;
+    if (ohms >= 1000) return `${number.format(ohms / 1000)} kΩ`;
+    return `${number.format(ohms)} Ω`;
+  }
+
+  function normaliseClassName(name) {
+    const compact = String(name).trim().toLowerCase().replace(/\s/g, "");
+    return CLASS_ALIASES[compact] || compact;
+  }
+
+  // ----------------------------------------------------
+  // CAMERA VIEW AND GUIDANCE
+  // ----------------------------------------------------
+  const webcamFrameWrapper = makeElement("div", "scanner-camera-frame");
+  const capturedCanvas = makeElement("canvas", "scanner-captured-preview");
+  capturedCanvas.id = "captured-preview";
+  capturedCanvas.hidden = true;
+
+  const guideFrame = makeElement("div", "scanner-guide-frame");
+  guideFrame.setAttribute("aria-hidden", "true");
+
+  const cameraHint = makeElement(
+    "div",
+    "scanner-camera-hint",
+    "Centre the resistor · Keep it in focus · Use good lighting"
+  );
+
+  inputSection.insertBefore(webcamFrameWrapper, webcam);
+  webcamFrameWrapper.append(webcam, capturedCanvas, guideFrame, cameraHint);
+
+  // Hide the unused template canvas. The captured image is drawn to our own canvas.
+  const outputCanvas = document.getElementById("output-canvas");
+  if (outputCanvas) outputCanvas.hidden = true;
+
+  // ----------------------------------------------------
+  // ZOOM CONTROL — BELOW THE SQUARE CAMERA VIEW
+  // ----------------------------------------------------
+  const cameraControls = makeElement("section", "scanner-zoom");
+  cameraControls.id = "camera-controls";
+  cameraControls.hidden = true;
+
+  const zoomHeading = makeElement("div", "scanner-zoom-heading");
+  const zoomLabel = makeElement("label", "scanner-zoom-label", "Zoom");
+  zoomLabel.htmlFor = "zoom-select";
+  const zoomValue = makeElement("output", "scanner-zoom-value", "—");
+  zoomValue.id = "zoom-value";
+  zoomHeading.append(zoomLabel, zoomValue);
+
+  const zoomSelect = document.createElement("input");
+  zoomSelect.type = "range";
+  zoomSelect.id = "zoom-select";
+  zoomSelect.className = "scanner-zoom-slider";
+  zoomSelect.min = "1";
+  zoomSelect.max = "5";
+  zoomSelect.step = "0.1";
+  zoomSelect.value = "1";
+  zoomSelect.disabled = true;
+  zoomSelect.setAttribute("aria-label", "Camera zoom");
+
+  const zoomStatus = makeElement("p", "scanner-zoom-status", "");
+  zoomStatus.id = "zoom-status";
+  cameraControls.append(zoomHeading, zoomSelect, zoomStatus);
+  webcamFrameWrapper.insertAdjacentElement("afterend", cameraControls);
+
+  // ----------------------------------------------------
+  // PHOTO SHUTTER
+  // ----------------------------------------------------
+  const captureControls = makeElement("div", "scanner-capture-controls");
+  captureControls.id = "capture-controls";
+  captureControls.hidden = true;
+
+  const captureBtn = document.createElement("button");
+  captureBtn.type = "button";
+  captureBtn.id = "capture-btn";
+  captureBtn.className = "scanner-shutter";
+  captureBtn.disabled = true;
+  captureBtn.setAttribute("aria-label", "Take photo");
+  captureBtn.title = "Take photo";
+
+  const captureLabel = makeElement("span", "scanner-shutter-label", "Take photo");
+  captureControls.append(captureBtn, captureLabel);
+  cameraControls.insertAdjacentElement("afterend", captureControls);
+
+  // Status, prediction and the new-scan button are kept below the preview.
+  const captureStatus = makeElement("p", "scanner-status", "");
+  captureStatus.id = "capture-status";
+  captureStatus.setAttribute("aria-live", "polite");
+  resultSection.appendChild(captureStatus);
+
+  const newScanBtn = document.createElement("button");
+  newScanBtn.type = "button";
+  newScanBtn.id = "new-scan-btn";
+  newScanBtn.className = "scanner-new-scan";
+  newScanBtn.textContent = "Scan another resistor";
+  newScanBtn.hidden = true;
+  resultSection.appendChild(newScanBtn);
+
+  startBtn.type = "button";
+  startBtn.textContent = "Try again";
+  startBtn.hidden = true;
+  startBtn.classList.add("scanner-retry");
+
+  // ----------------------------------------------------
+  // MODEL
+  // ----------------------------------------------------
+  async function loadModel() {
+    if (model) return model;
+
+    if (typeof tmImage === "undefined") {
+      throw new Error("The image recognition library could not be loaded.");
+    }
+
+    model = await tmImage.load(
+      `${MODEL_URL}model.json`,
+      `${MODEL_URL}metadata.json`
     );
 
-webcamFrameWrapper.style.display = "none";
-cameraHint.hidden = true;
-capturedCanvas.style.display = "block";
-
-    captureStatus.textContent =
-      "Foto genomen. De AI analyseert de weerstand...";
-
-    labelContainer.textContent = "Bezig met analyseren...";
-
-    const predictions = await model.predict(capturedCanvas);
-    renderPrediction(predictions);
-
-    captureStatus.textContent =
-      "Analyse voltooid. Je kunt de kleurcode hieronder handmatig aanpassen.";
-
-    captureBtn.style.display = "none";
-    captureLabel.style.display = "none";
-    retakeBtn.style.display = "block";
-
-  } catch (error) {
-    console.error("Photo analysis failed:", error);
-
-    captureStatus.textContent =
-      `Er ging iets mis tijdens de analyse: ${error.message}`;
-
-    labelContainer.textContent =
-      "De foto kon niet worden geanalyseerd. Probeer opnieuw.";
-
-    captureBtn.style.display = "none";
-    retakeBtn.style.display = "block";
-
-  } finally {
-    isAnalyzing = false;
-    retakeBtn.disabled = false;
+    return model;
   }
-}
 
-// RETAKE PHOTO
+  // ----------------------------------------------------
+  // CAMERA STARTUP
+  // ----------------------------------------------------
+  async function waitForVideoMetadata(video, timeoutMs = 12000) {
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) return;
 
-function retakePhoto() {
-  if (!isRunning) return;
+    await new Promise((resolve, reject) => {
+      const timeout = window.setTimeout(() => {
+        cleanup();
+        reject(new Error("The camera did not become ready in time."));
+      }, timeoutMs);
 
-  capturedCanvas.style.display = "none";
-  webcamFrameWrapper.style.display = "block";
+      function cleanup() {
+        window.clearTimeout(timeout);
+        video.removeEventListener("loadedmetadata", onReady);
+        video.removeEventListener("error", onError);
+      }
 
-  webcam.style.display = originalWebcamDisplay || "block";
-  guideFrame.style.display = "block";
-  cameraHint.hidden = false;
+      function onReady() {
+        cleanup();
+        resolve();
+      }
 
-  captureBtn.style.display = "block";
-  captureBtn.disabled = false;
-  captureLabel.style.display = "block";
+      function onError() {
+        cleanup();
+        reject(new Error("The browser could not load the camera video."));
+      }
 
-  retakeBtn.style.display = "none";
-  retakeBtn.disabled = true;
+      video.addEventListener("loadedmetadata", onReady, { once: true });
+      video.addEventListener("error", onError, { once: true });
+    });
+  }
 
-  zoomSelect.disabled = !zoomRange;
+  async function openRearCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Camera access is not available in this browser.");
+    }
 
-  labelContainer.textContent = "";
-  captureStatus.textContent = "Ready for another photo.";
-}
+    const baseVideo = {
+      width: { ideal: 1920 },
+      height: { ideal: 1080 }
+    };
 
-// START SCANNER
+    let newStream;
 
-async function startScanner() {
-  startBtn.hidden = true;
-  startBtn.disabled = true;
+    // Prefer the rear camera. If exact selection is unsupported, retry with a preference.
+    try {
+      newStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { ...baseVideo, facingMode: { exact: "environment" } }
+      });
+    } catch (firstError) {
+      if (["NotAllowedError", "PermissionDeniedError", "NotReadableError"].includes(firstError.name)) {
+        throw firstError;
+      }
 
-  captureBtn.disabled = true;
-  zoomSelect.disabled = true;
+      newStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { ...baseVideo, facingMode: { ideal: "environment" } }
+      });
+    }
 
-  cameraHint.hidden = true;
-  webcamFrameWrapper.style.display = "block";
+    const track = newStream.getVideoTracks()[0];
+    if (!track) {
+      newStream.getTracks().forEach((item) => item.stop());
+      throw new Error("No camera video track was found.");
+    }
 
-  captureStatus.textContent = "Loading model...";
+    stream = newStream;
+    webcam.srcObject = stream;
 
-  try {
-    await loadModel();
+    try {
+      await waitForVideoMetadata(webcam);
+      await webcam.play();
+    } catch (error) {
+      newStream.getTracks().forEach((item) => item.stop());
+      stream = null;
+      webcam.srcObject = null;
+      throw error;
+    }
 
-    captureStatus.textContent = "Opening camera...";
+    return track;
+  }
 
-    const track = await openRearCamera();
+  // ----------------------------------------------------
+  // NATIVE CAMERA ZOOM
+  // ----------------------------------------------------
+  function detectNativeZoom(track) {
+    zoomRange = null;
+    zoomSelect.disabled = true;
+    zoomStatus.textContent = "";
+    zoomValue.textContent = "—";
 
-    isRunning = true;
+    let capabilities = {};
+    try {
+      capabilities = typeof track.getCapabilities === "function"
+        ? track.getCapabilities()
+        : {};
+    } catch (error) {
+      console.warn("Camera zoom capabilities are unavailable:", error);
+    }
 
-    detectNativeZoom(track);
+    const range = capabilities.zoom;
+    if (!range || typeof range.min !== "number" || typeof range.max !== "number" || range.max <= range.min) {
+      zoomStatus.textContent = "Zoom is not supported by this camera.";
+      return false;
+    }
 
-    webcamFrameWrapper.style.display = "block";
-    capturedCanvas.style.display = "none";
-    webcam.style.display = originalWebcamDisplay;
+    zoomRange = range;
+    const step = Number(range.step) || 0.1;
+    let defaultZoom = Math.min(range.max, Math.max(range.min, 1));
 
-    guideFrame.style.display = "block";
-    cameraHint.hidden = false;
+    if (step > 0) {
+      defaultZoom = range.min + Math.round((defaultZoom - range.min) / step) * step;
+    }
 
-    cameraControls.hidden = false;
-    captureControls.hidden = false;
+    zoomSelect.min = String(range.min);
+    zoomSelect.max = String(range.max);
+    zoomSelect.step = String(step);
+    zoomSelect.value = String(defaultZoom);
+    zoomSelect.disabled = false;
+    zoomValue.textContent = `${defaultZoom.toFixed(1)}×`;
+    return true;
+  }
 
-    captureBtn.style.display = "block";
-    captureBtn.disabled = false;
-    captureLabel.style.display = "block";
+  async function applyHardwareZoom(value) {
+    if (!stream || !zoomRange) return;
 
-    retakeBtn.style.display = "none";
-    retakeBtn.disabled = true;
+    const track = stream.getVideoTracks()[0];
+    const min = zoomRange.min;
+    const max = zoomRange.max;
+    const step = Number(zoomRange.step) || 0;
+    let actualZoom = Math.max(min, Math.min(max, Number(value)));
 
-    labelContainer.textContent = "";
-    captureStatus.textContent = "";
+    if (step > 0) {
+      actualZoom = min + Math.round((actualZoom - min) / step) * step;
+    }
 
-  } catch (error) {
-    console.error("Scanner startup failed:", error);
+    try {
+      await track.applyConstraints({ advanced: [{ zoom: actualZoom }] });
+      zoomSelect.value = String(actualZoom);
+      zoomValue.textContent = `${actualZoom.toFixed(1)}×`;
+      zoomStatus.textContent = "";
+    } catch (error) {
+      console.warn("Could not change camera zoom:", error);
+      zoomStatus.textContent = "Could not change zoom.";
+    }
+  }
 
-    stopVideoStream();
+  zoomSelect.addEventListener("input", () => {
+    zoomValue.textContent = `${Number(zoomSelect.value).toFixed(1)}×`;
+  });
+  zoomSelect.addEventListener("change", () => applyHardwareZoom(zoomSelect.value));
 
-    isRunning = false;
+  // ----------------------------------------------------
+  // 3D-STYLE COLOUR WHEELS — SWATCHES ONLY, NO ARROWS
+  // ----------------------------------------------------
+  function createColorWheel(parent, title, colors, selectedName, onChange) {
+    const group = makeElement("div", "scanner-wheel-group");
+    const heading = makeElement("div", "scanner-wheel-title", title);
+    const viewport = makeElement("div", "scanner-wheel-viewport");
+    viewport.setAttribute("role", "group");
+    viewport.setAttribute("aria-label", `${title} colour selector`);
+    viewport.tabIndex = 0;
 
-    guideFrame.style.display = "none";
-    cameraHint.hidden = true;
+    const track = makeElement("div", "scanner-wheel-track");
+    colors.forEach((color) => {
+      const item = makeElement("div", "scanner-wheel-item");
+      const swatch = makeElement("span", "scanner-wheel-swatch");
+      swatch.style.setProperty("--swatch-colour", color.hex);
+      swatch.setAttribute("aria-hidden", "true");
+      item.appendChild(swatch);
+      track.appendChild(item);
+    });
 
-    cameraControls.hidden = true;
-    captureControls.hidden = true;
+    const selection = makeElement("div", "scanner-wheel-selection");
+    selection.setAttribute("aria-hidden", "true");
+    viewport.append(track, selection);
+    group.append(heading, viewport);
+    parent.appendChild(group);
 
-    startBtn.textContent = "Try again";
-    startBtn.hidden = false;
+    let selectedIndex = colors.findIndex((color) => color.name === selectedName);
+    if (selectedIndex < 0) selectedIndex = 0;
 
+    function renderWheel(smooth = true) {
+      const offset = ITEM_HEIGHT - selectedIndex * ITEM_HEIGHT;
+      track.style.transition = smooth ? "transform 170ms cubic-bezier(.2,.8,.2,1)" : "none";
+      track.style.transform = `translateY(${offset}px)`;
+    }
+
+    function setSelectedIndex(index, smooth = true, notify = true) {
+      const next = Math.max(0, Math.min(colors.length - 1, index));
+      const changed = next !== selectedIndex;
+      selectedIndex = next;
+      renderWheel(smooth);
+      if (changed && notify) onChange(colors[selectedIndex]);
+    }
+
+    let dragStartY = null;
+    let dragStartIndex = 0;
+    let activePointerId = null;
+
+    viewport.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      dragStartY = event.clientY;
+      dragStartIndex = selectedIndex;
+      activePointerId = event.pointerId;
+      viewport.classList.add("is-dragging");
+      track.style.transition = "none";
+      try {
+        viewport.setPointerCapture(event.pointerId);
+      } catch (error) {
+        console.debug("Pointer capture is unavailable:", error);
+      }
+      event.preventDefault();
+    });
+
+    viewport.addEventListener("pointermove", (event) => {
+      if (dragStartY === null || event.pointerId !== activePointerId) return;
+      const movement = event.clientY - dragStartY;
+      const offset = ITEM_HEIGHT - dragStartIndex * ITEM_HEIGHT + movement;
+      track.style.transform = `translateY(${offset}px)`;
+    });
+
+    function finishDrag(event, commit) {
+      if (dragStartY === null) return;
+      if (event && event.pointerId !== activePointerId) return;
+
+      let nextIndex = dragStartIndex;
+      if (commit && event) {
+        const movement = event.clientY - dragStartY;
+        nextIndex = dragStartIndex - Math.round(movement / ITEM_HEIGHT);
+      }
+
+      dragStartY = null;
+      activePointerId = null;
+      viewport.classList.remove("is-dragging");
+      setSelectedIndex(nextIndex, true, true);
+    }
+
+    viewport.addEventListener("pointerup", (event) => finishDrag(event, true));
+    viewport.addEventListener("pointercancel", (event) => finishDrag(event, false));
+    viewport.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      setSelectedIndex(selectedIndex + (event.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
+
+    viewport.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setSelectedIndex(selectedIndex + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setSelectedIndex(selectedIndex - 1);
+      }
+    });
+
+    renderWheel(false);
+  }
+
+  function createFixedGoldBand(parent) {
+    const group = makeElement("div", "scanner-wheel-group");
+    const heading = makeElement("div", "scanner-wheel-title", "Band 4");
+    const viewport = makeElement("div", "scanner-wheel-viewport scanner-wheel-fixed");
+    const swatch = makeElement("span", "scanner-wheel-swatch");
+    swatch.style.setProperty("--swatch-colour", "#D4AF37");
+    viewport.appendChild(swatch);
+    group.append(heading, viewport);
+    parent.appendChild(group);
+  }
+
+  // ----------------------------------------------------
+  // MANUAL COLOUR-CODE CORRECTION
+  // ----------------------------------------------------
+  function buildManualEditor(container, resistor) {
+    container.replaceChildren();
+
+    const resultPanel = makeElement("section", "scanner-value-panel");
+    const resultLabel = makeElement("div", "scanner-value-label", "RESISTANCE VALUE");
+    const resultValue = makeElement("div", "scanner-value-number", formatResistance(resistor.ohms));
+    resultPanel.append(resultLabel, resultValue);
+
+    const correctionPanel = makeElement("section", "scanner-correction-panel");
+    const correctionTitle = makeElement("h2", "scanner-correction-title", "Colour code correction");
+    const correctionHelp = makeElement(
+      "p",
+      "scanner-correction-help",
+      "Check the detected colour bands. Adjust them if the resistance value needs correcting."
+    );
+
+    const wheelsRow = makeElement("div", "scanner-wheels-row");
+
+    const first = FIRST_DIGIT_COLORS.find((colour) => colour.name === resistor.bands[0]) || FIRST_DIGIT_COLORS[0];
+    const second = SECOND_DIGIT_COLORS.find((colour) => colour.name === resistor.bands[1]) || SECOND_DIGIT_COLORS[0];
+    const multiplier = MULTIPLIER_COLORS.find((colour) => colour.name === resistor.bands[2]) || MULTIPLIER_COLORS[1];
+
+    let selectedFirst = first;
+    let selectedSecond = second;
+    let selectedMultiplier = multiplier;
+
+    function updateResistance() {
+      const ohms = (selectedFirst.digit * 10 + selectedSecond.digit) * selectedMultiplier.factor;
+      resultValue.textContent = formatResistance(ohms);
+    }
+
+    createColorWheel(wheelsRow, "Band 1", FIRST_DIGIT_COLORS, first.name, (colour) => {
+      selectedFirst = colour;
+      updateResistance();
+    });
+
+    createColorWheel(wheelsRow, "Band 2", SECOND_DIGIT_COLORS, second.name, (colour) => {
+      selectedSecond = colour;
+      updateResistance();
+    });
+
+    createColorWheel(wheelsRow, "Band 3", MULTIPLIER_COLORS, multiplier.name, (colour) => {
+      selectedMultiplier = colour;
+      updateResistance();
+    });
+
+    createFixedGoldBand(wheelsRow);
+    correctionPanel.append(correctionTitle, correctionHelp, wheelsRow);
+    container.append(resultPanel, correctionPanel);
+  }
+
+  function renderPrediction(predictions) {
+    if (!Array.isArray(predictions) || predictions.length === 0) {
+      throw new Error("The recognition model returned no results.");
+    }
+
+    const sorted = [...predictions].sort((a, b) => b.probability - a.probability);
+    const best = sorted[0];
+    const className = normaliseClassName(best.className);
+    const resistor = RESISTORS[className];
+
+    if (!resistor) {
+      labelContainer.replaceChildren(
+        makeElement("p", "scanner-error-message", "This resistor could not be identified. Try another photo with clear lighting.")
+      );
+      return false;
+    }
+
+    buildManualEditor(labelContainer, resistor);
+    return true;
+  }
+
+  // ----------------------------------------------------
+  // PHOTO CAPTURE — CENTRE-CROP TO A TRUE SQUARE
+  // ----------------------------------------------------
+  async function captureAndAnalyze() {
+    if (!isRunning || isAnalyzing) return;
+
+    if (webcam.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !webcam.videoWidth || !webcam.videoHeight) {
+      captureStatus.textContent = "The camera is not ready yet. Please try again.";
+      return;
+    }
+
+    isAnalyzing = true;
     captureBtn.disabled = true;
     zoomSelect.disabled = true;
 
-    captureStatus.textContent =
-      `Camera unavailable: ${error.message}`;
+    try {
+      const sourceWidth = webcam.videoWidth;
+      const sourceHeight = webcam.videoHeight;
+      const cropSize = Math.min(sourceWidth, sourceHeight);
+      const sourceX = Math.floor((sourceWidth - cropSize) / 2);
+      const sourceY = Math.floor((sourceHeight - cropSize) / 2);
 
-  } finally {
-    startBtn.disabled = false;
+      capturedCanvas.width = cropSize;
+      capturedCanvas.height = cropSize;
+      const context = capturedCanvas.getContext("2d");
+      if (!context) throw new Error("Could not prepare the photo for analysis.");
+
+      context.drawImage(
+        webcam,
+        sourceX,
+        sourceY,
+        cropSize,
+        cropSize,
+        0,
+        0,
+        cropSize,
+        cropSize
+      );
+
+      webcam.hidden = true;
+      capturedCanvas.hidden = false;
+      guideFrame.hidden = true;
+      cameraHint.hidden = true;
+      cameraControls.hidden = true;
+      captureControls.hidden = true;
+
+      labelContainer.replaceChildren();
+      captureStatus.textContent = "Identifying resistor...";
+      await loadModel();
+      const predictions = await model.predict(capturedCanvas);
+      renderPrediction(predictions);
+
+      captureStatus.textContent = "";
+      newScanBtn.hidden = false;
+    } catch (error) {
+      console.error("Photo analysis failed:", error);
+      captureStatus.textContent = `Analysis failed: ${error.message}`;
+      newScanBtn.hidden = false;
+    } finally {
+      isAnalyzing = false;
+      captureBtn.disabled = false;
+    }
   }
-}
 
+  // ----------------------------------------------------
+  // START A NEW SCAN WITHOUT REOPENING THE CAMERA
+  // ----------------------------------------------------
+  function resetForNewScan() {
+    if (!isRunning) return;
 
-// STOP CAMERA
-function stopVideoStream() {
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
+    capturedCanvas.hidden = true;
+    webcam.hidden = false;
+    guideFrame.hidden = false;
+    cameraHint.hidden = false;
+    cameraControls.hidden = false;
+    captureControls.hidden = false;
+
+    labelContainer.replaceChildren();
+    captureStatus.textContent = "";
+    newScanBtn.hidden = true;
+
+    captureBtn.disabled = false;
+    zoomSelect.disabled = !zoomRange;
+    isAnalyzing = false;
   }
 
-  webcam.pause();
-  webcam.srcObject = null;
-}
+  // ----------------------------------------------------
+  // START SCANNER — LOCKED TO ONE STARTUP ATTEMPT
+  // ----------------------------------------------------
+  async function startScanner() {
+    if (isRunning) return;
+    if (startupPromise) return startupPromise;
 
-function stopScanner() {
-  guideFrame.style.display = "none";
-  isRunning = false;
-  isAnalyzing = false;
+    startupPromise = (async () => {
+      startBtn.hidden = true;
+      startBtn.disabled = true;
+      captureStatus.textContent = "Preparing scanner...";
+      cameraControls.hidden = true;
+      captureControls.hidden = true;
+      zoomSelect.disabled = true;
 
-  stopVideoStream();
+      try {
+        await loadModel();
+        captureStatus.textContent = "Opening camera...";
+        const track = await openRearCamera();
 
-  zoomRange = null;
+        isRunning = true;
+        detectNativeZoom(track);
 
-  startBtn.textContent = "Start";
+        webcam.hidden = false;
+        capturedCanvas.hidden = true;
+        guideFrame.hidden = false;
+        cameraHint.hidden = false;
+        cameraControls.hidden = false;
+        captureControls.hidden = false;
+        captureBtn.disabled = false;
+        captureStatus.textContent = "";
+        labelContainer.replaceChildren();
+        newScanBtn.hidden = true;
+      } catch (error) {
+        console.error("Scanner startup failed:", error);
+        if (stream) {
+          stream.getTracks().forEach((trackItem) => trackItem.stop());
+          stream = null;
+        }
+        webcam.pause();
+        webcam.srcObject = null;
+        isRunning = false;
 
-  captureBtn.disabled = true;
-  captureBtn.style.display = "block";
+        cameraControls.hidden = true;
+        captureControls.hidden = true;
+        guideFrame.hidden = true;
+        cameraHint.hidden = true;
+        startBtn.textContent = "Try again";
+        startBtn.hidden = false;
+        captureStatus.textContent = `Camera unavailable: ${error.message}`;
+      } finally {
+        startBtn.disabled = false;
+      }
+    })();
 
-  retakeBtn.disabled = true;
-  retakeBtn.style.display = "none";
+    try {
+      await startupPromise;
+    } finally {
+      startupPromise = null;
+    }
+  }
 
-  zoomSelect.disabled = true;
+  // ----------------------------------------------------
+  // STOP CAMERA ON PAGE EXIT
+  // ----------------------------------------------------
+  function stopVideoStream() {
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+      stream = null;
+    }
+    webcam.pause();
+    webcam.srcObject = null;
+  }
 
-  capturedCanvas.style.display = "none";
-  webcam.style.display = originalWebcamDisplay;
+  function stopScanner() {
+    isRunning = false;
+    isAnalyzing = false;
+    zoomRange = null;
+    stopVideoStream();
+  }
 
-  labelContainer.textContent = "";
+  // ----------------------------------------------------
+  // EVENTS AND ONE AUTOMATIC START
+  // ----------------------------------------------------
+  captureBtn.addEventListener("click", captureAndAnalyze);
+  newScanBtn.addEventListener("click", resetForNewScan);
+  startBtn.addEventListener("click", startScanner);
+  window.addEventListener("pagehide", stopScanner);
 
-  zoomStatus.textContent = "Camera gestopt.";
-
-  captureStatus.textContent =
-    "Start de camera opnieuw om een weerstand te scannen.";
-}
-
-// BUTTON EVENTS
-// BUTTON EVENTS
-
-startBtn.addEventListener("click", () => {
+  // This is the only automatic start call. The promise lock prevents duplicates.
+  startBtn.hidden = true;
   startScanner();
-});
-
-captureBtn.addEventListener("click", captureAndAnalyze);
-retakeBtn.addEventListener("click", retakePhoto);
-
-window.addEventListener("pagehide", stopScanner);
-
-// AUTOMATIC START
-
-startBtn.hidden = true;
-startScanner();
-// Automatically start the scanner when the page opens
-startBtn.hidden = true;
-startScanner();
+})();
