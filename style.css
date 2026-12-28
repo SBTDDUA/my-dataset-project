@@ -2474,3 +2474,174 @@ footer {
     height: 24px;
   }
 }
+/* =====================================================
+   OHM — CAMERA CONTROL SPACING + COLOUR WHEEL REFINEMENT
+   Add this block at the VERY BOTTOM of style.css.
+===================================================== */
+
+/* Keep zoom and shutter in a dedicated vertical stack. */
+.scanner-page .scanner-camera-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 0;
+  gap: 0;
+  position: relative;
+}
+
+/* Zoom is a separate full-width control BELOW the camera frame. */
+.scanner-page .scanner-camera-actions .scanner-zoom {
+  position: relative !important;
+  inset: auto !important;
+  order: 0;
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 14px 0 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  z-index: 1;
+}
+
+.scanner-page .scanner-zoom-heading {
+  margin-bottom: 5px !important;
+}
+
+.scanner-page .scanner-zoom-slider {
+  display: block;
+  width: 100% !important;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+/* Clear separation between the zoom slider and photo shutter. */
+.scanner-page .scanner-camera-actions .scanner-capture-controls {
+  order: 1;
+  width: 100%;
+  margin: 19px auto 0 !important;
+  padding: 0;
+  gap: 9px;
+}
+
+/* -----------------------------------------------------
+   COLOUR WHEELS — closer rows, stable centring, 3D strip
+----------------------------------------------------- */
+
+.scanner-page .scanner-wheel-group {
+  gap: 6px !important;
+}
+
+.scanner-page .scanner-wheel-viewport {
+  height: 108px !important;
+  max-width: 88px;
+  border: 1px solid #c6cad2;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(25, 30, 43, 0.18) 0%,
+      rgba(255, 255, 255, 0.35) 13%,
+      rgba(255, 255, 255, 0.10) 50%,
+      rgba(25, 30, 43, 0.16) 100%
+    ),
+    linear-gradient(180deg, #e1e4e9 0%, #f8f9fb 48%, #dfe2e8 100%);
+  box-shadow:
+    inset 5px 0 8px rgba(20, 27, 45, 0.10),
+    inset -5px 0 8px rgba(20, 27, 45, 0.12),
+    inset 0 7px 10px rgba(20, 27, 45, 0.09),
+    inset 0 -7px 10px rgba(20, 27, 45, 0.09),
+    0 2px 4px rgba(20, 27, 45, 0.08);
+  perspective: 320px;
+  overscroll-behavior: contain;
+}
+
+.scanner-page .scanner-wheel-viewport::before,
+.scanner-page .scanner-wheel-viewport::after {
+  height: 23px !important;
+  z-index: 2;
+}
+
+.scanner-page .scanner-wheel-viewport::before {
+  background: linear-gradient(
+    to bottom,
+    rgba(239, 241, 245, 0.97),
+    rgba(239, 241, 245, 0)
+  ) !important;
+}
+
+.scanner-page .scanner-wheel-viewport::after {
+  background: linear-gradient(
+    to top,
+    rgba(223, 226, 232, 0.97),
+    rgba(223, 226, 232, 0)
+  ) !important;
+}
+
+.scanner-page .scanner-wheel-item {
+  height: 36px !important;
+  padding: 3px 4px !important;
+  box-sizing: border-box;
+}
+
+.scanner-page .scanner-wheel-swatch {
+  width: 90% !important;
+  height: 29px !important;
+  border: 1px solid rgba(20, 27, 45, 0.30);
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    var(--swatch-colour) 24%,
+    var(--swatch-colour) 76%,
+    rgba(0, 0, 0, 0.30) 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.64),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.23),
+    0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.scanner-page .scanner-wheel-selection {
+  top: 36px !important;
+  height: 36px !important;
+  left: 2px;
+  right: 2px;
+  border: 2px solid var(--scanner-blue);
+  background: rgba(48, 79, 232, 0.06);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.74),
+    inset 0 1px 5px rgba(48, 79, 232, 0.10);
+}
+
+.scanner-page .scanner-wheel-fixed .scanner-wheel-swatch {
+  width: 90% !important;
+  height: 29px !important;
+}
+
+@media (max-width: 600px) {
+  .scanner-page .scanner-camera-actions {
+    width: 100%;
+  }
+
+  .scanner-page .scanner-camera-actions .scanner-capture-controls {
+    margin-top: 20px !important;
+  }
+
+  .scanner-page .scanner-wheel-viewport {
+    height: 108px !important;
+  }
+
+  .scanner-page .scanner-wheel-item {
+    height: 36px !important;
+  }
+
+  .scanner-page .scanner-wheel-selection {
+    top: 36px !important;
+    height: 36px !important;
+  }
+}
