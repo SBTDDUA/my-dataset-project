@@ -27,7 +27,7 @@
   });
 
   const MODEL_URL = "./model/";
-  const ITEM_HEIGHT = 48;
+  const ITEM_HEIGHT = 36;
 
   // ----------------------------------------------------
   // COLOUR DATA
@@ -189,6 +189,10 @@
   // ----------------------------------------------------
   // ZOOM CONTROL — BELOW THE SQUARE CAMERA VIEW
   // ----------------------------------------------------
+  const cameraActionStack = makeElement("div", "scanner-camera-actions");
+  cameraActionStack.id = "camera-action-stack";
+  webcamFrameWrapper.insertAdjacentElement("afterend", cameraActionStack);
+
   const cameraControls = makeElement("section", "scanner-zoom");
   cameraControls.id = "camera-controls";
   cameraControls.hidden = true;
@@ -214,7 +218,7 @@
   const zoomStatus = makeElement("p", "scanner-zoom-status", "");
   zoomStatus.id = "zoom-status";
   cameraControls.append(zoomHeading, zoomSelect, zoomStatus);
-  webcamFrameWrapper.insertAdjacentElement("afterend", cameraControls);
+  cameraActionStack.appendChild(cameraControls);
 
   // ----------------------------------------------------
   // PHOTO SHUTTER
@@ -233,7 +237,7 @@
 
   const captureLabel = makeElement("span", "scanner-shutter-label", "Take photo");
   captureControls.append(captureBtn, captureLabel);
-  cameraControls.insertAdjacentElement("afterend", captureControls);
+  cameraActionStack.appendChild(captureControls);
 
   // Status, prediction and the new-scan button are kept below the preview.
   const captureStatus = makeElement("p", "scanner-status", "");
@@ -456,10 +460,28 @@
     let selectedIndex = colors.findIndex((color) => color.name === selectedName);
     if (selectedIndex < 0) selectedIndex = 0;
 
+    // Measure the rendered row instead of assuming its CSS height.
+    // This keeps the selected colour centred on every screen size.
+    function getItemHeight() {
+      const measuredHeight = track.firstElementChild?.getBoundingClientRect().height;
+      return measuredHeight > 0 ? measuredHeight : ITEM_HEIGHT;
+    }
+
+    function getCenteredOffset(index) {
+      const itemHeight = getItemHeight();
+      return (viewport.clientHeight - itemHeight) / 2 - index * itemHeight;
+    }
+
     function renderWheel(smooth = true) {
-      const offset = ITEM_HEIGHT - selectedIndex * ITEM_HEIGHT;
+      const offset = getCenteredOffset(selectedIndex);
       track.style.transition = smooth ? "transform 170ms cubic-bezier(.2,.8,.2,1)" : "none";
-      track.style.transform = `translateY(${offset}px)`;
+      track.style.transform = `translate3d(0, ${offset}px, 0)`;
+
+      // Give the colour strip a subtle cylindrical depth effect.
+      Array.from(track.children).forEach((item, index) => {
+        const distance = Math.abs(index - selectedIndex);
+        item.style.opacity = distance === 0 ? "1" : distance === 1 ? "0.82" : "0.58";
+      });
     }
 
     function setSelectedIndex(index, smooth = true, notify = true) {
@@ -492,8 +514,8 @@
     viewport.addEventListener("pointermove", (event) => {
       if (dragStartY === null || event.pointerId !== activePointerId) return;
       const movement = event.clientY - dragStartY;
-      const offset = ITEM_HEIGHT - dragStartIndex * ITEM_HEIGHT + movement;
-      track.style.transform = `translateY(${offset}px)`;
+      const offset = getCenteredOffset(dragStartIndex) + movement;
+      track.style.transform = `translate3d(0, ${offset}px, 0)`;
     });
 
     function finishDrag(event, commit) {
@@ -503,7 +525,7 @@
       let nextIndex = dragStartIndex;
       if (commit && event) {
         const movement = event.clientY - dragStartY;
-        nextIndex = dragStartIndex - Math.round(movement / ITEM_HEIGHT);
+        nextIndex = dragStartIndex - Math.round(movement / getItemHeight());
       }
 
       dragStartY = null;
