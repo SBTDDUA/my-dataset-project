@@ -1,22 +1,16 @@
-
 // ======================================================
-// RESISTOR LAB — REUSABLE COLOUR WHEEL
-// Touch, mouse drag, arrows and individual validation
+// OHM — QUIZ COLOUR WHEEL
+// Glossy resistor-style wheels with touch and mouse drag.
+// Each wheel contains colour bands only, without text labels.
 // ======================================================
 
 (function () {
-
-  const ITEM_HEIGHT = 44;
+  const ITEM_HEIGHT = 48;
   const VIEW_HEIGHT = ITEM_HEIGHT * 3;
 
-  function makeElement(tag, text, styles = {}) {
+  function makeElement(tag, className) {
     const element = document.createElement(tag);
-
-    if (text !== undefined) {
-      element.textContent = text;
-    }
-
-    Object.assign(element.style, styles);
+    if (className) element.className = className;
     return element;
   }
 
@@ -24,165 +18,87 @@
     parent,
     title,
     options,
-    onChange
+    onChange,
+    initialIndex = 0
   ) {
+    if (!parent || !Array.isArray(options) || options.length === 0) {
+      throw new Error("A colour wheel needs a parent and at least one colour.");
+    }
 
-    let selectedIndex = 0;
+    let selectedIndex = Math.max(
+      0,
+      Math.min(options.length - 1, Number(initialIndex) || 0)
+    );
+
     let dragStartY = null;
     let dragStartIndex = 0;
     let activePointerId = null;
 
-    // Main wheel container
-    const group = makeElement("div", undefined, {
-      minWidth: "0",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      gap: "6px",
-      flex: "1"
-    });
+    // Wheel group and heading
+    const group = makeElement("div", "quiz-wheel-group");
 
-    const heading = makeElement("div", title, {
-      fontSize: "12px",
-      fontWeight: "700",
-      minHeight: "32px",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      textAlign: "center"
-    });
-
+    const heading = makeElement("div", "quiz-wheel-title");
+    heading.textContent = title;
     group.appendChild(heading);
 
-    // Arrow buttons
-    function makeArrow(text, label) {
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.textContent = text;
-      button.setAttribute("aria-label", label);
-
-      button.style.cssText = `
-        width: 100%;
-        height: 27px;
-        border: none;
-        border-radius: 6px;
-        background: #e2e8f0;
-        color: #334155;
-        font-size: 15px;
-        font-weight: bold;
-        cursor: pointer;
-        touch-action: manipulation;
-      `;
-
-      return button;
-    }
-
-    const upButton = makeArrow("▲", `Previous ${title}`);
-    const downButton = makeArrow("▼", `Next ${title}`);
-
-    // Wheel viewport
-    const viewport = makeElement("div", undefined, {
-      position: "relative",
-      width: "100%",
-      height: `${VIEW_HEIGHT}px`,
-      boxSizing: "border-box",
-      overflow: "hidden",
-      borderRadius: "9px",
-      background: "#f1f5f9",
-      border: "2px solid #cbd5e1",
-      touchAction: "none",
-      userSelect: "none",
-      WebkitUserSelect: "none",
-      cursor: "grab"
-    });
-
+    // Recessed wheel viewport
+    const viewport = makeElement("div", "quiz-wheel-viewport");
     viewport.setAttribute("role", "listbox");
     viewport.setAttribute("aria-label", title);
+    viewport.setAttribute("tabindex", "0");
+    viewport.setAttribute("aria-orientation", "vertical");
 
-    // Moving list of colours
-    const track = makeElement("div", undefined, {
-      position: "absolute",
-      top: "0",
-      left: "0",
-      right: "0",
-      width: "100%",
-      willChange: "transform",
-      pointerEvents: "none"
-    });
+    // Moving track
+    const track = makeElement("div", "quiz-wheel-track");
 
     options.forEach(option => {
-      const item = makeElement("div", undefined, {
-        height: `${ITEM_HEIGHT}px`,
-        boxSizing: "border-box",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "4px",
-        padding: "0 2px",
-        fontSize: "11px",
-        fontWeight: "600",
-        whiteSpace: "nowrap"
-      });
+      const item = makeElement("div", "quiz-wheel-item");
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-label", option.name);
+      item.setAttribute("aria-selected", "false");
 
-      const swatch = makeElement("span", undefined, {
-        width: "15px",
-        height: "24px",
-        flex: "0 0 15px",
-        display: "inline-block",
-        background: option.hex,
-        borderRadius: "3px",
-        border: "1px solid rgba(0,0,0,0.2)"
-      });
+      const swatch = makeElement("span", "quiz-wheel-swatch");
+      swatch.style.setProperty("--swatch-colour", option.hex);
+      swatch.setAttribute("aria-hidden", "true");
 
-      const label = makeElement("span", option.name, {
-        overflow: "hidden",
-        textOverflow: "ellipsis"
-      });
-
-      item.append(swatch, label);
+      item.appendChild(swatch);
       track.appendChild(item);
     });
 
-    track.style.height =
-      `${options.length * ITEM_HEIGHT}px`;
-
+    track.style.height = `${options.length * ITEM_HEIGHT}px`;
     viewport.appendChild(track);
 
-    // Central selection indicator
-    const selectionFrame = makeElement("div", undefined, {
-      position: "absolute",
-      top: `${ITEM_HEIGHT}px`,
-      left: "2px",
-      right: "2px",
-      height: `${ITEM_HEIGHT}px`,
-      boxSizing: "border-box",
-      borderTop: "2px solid #94a3b8",
-      borderBottom: "2px solid #94a3b8",
-      background: "rgba(255,255,255,0.12)",
-      pointerEvents: "none"
-    });
+    // Fixed centre selection frame
+    const selection = makeElement("div", "quiz-wheel-selection");
+    viewport.appendChild(selection);
 
-    viewport.appendChild(selectionFrame);
-
-    group.append(upButton, viewport, downButton);
+    group.appendChild(viewport);
     parent.appendChild(group);
 
-    // Position selected item in the middle.
     function render(smooth = true) {
-      const offset =
-        ITEM_HEIGHT - selectedIndex * ITEM_HEIGHT;
+      const offset = ITEM_HEIGHT - selectedIndex * ITEM_HEIGHT;
 
       track.style.transition = smooth
-        ? "transform 140ms ease-out"
+        ? "transform 150ms cubic-bezier(0.2, 0.75, 0.25, 1)"
         : "none";
 
-      track.style.transform =
-        `translateY(${offset}px)`;
+      track.style.transform = `translate3d(0, ${offset}px, 0)`;
+
+      const items = track.children;
+      for (let i = 0; i < items.length; i++) {
+        items[i].setAttribute(
+          "aria-selected",
+          i === selectedIndex ? "true" : "false"
+        );
+      }
+
+      viewport.setAttribute(
+        "aria-valuetext",
+        options[selectedIndex].name
+      );
     }
 
-    // Set selected item
-    function setIndex(index, smooth = true) {
+    function setIndex(index, smooth = true, notify = true) {
       const nextIndex = Math.max(
         0,
         Math.min(options.length - 1, index)
@@ -194,51 +110,35 @@
       }
 
       selectedIndex = nextIndex;
-
       render(smooth);
-
-      // Reset validation when this wheel changes.
       setStatus(null);
 
-      if (typeof onChange === "function") {
+      if (notify && typeof onChange === "function") {
         onChange(options[selectedIndex]);
       }
     }
 
-    // Up/down buttons
-    upButton.addEventListener("click", () => {
-      setIndex(selectedIndex - 1);
-    });
-
-    downButton.addEventListener("click", () => {
-      setIndex(selectedIndex + 1);
-    });
-
-    // Pointer drag — works with touch and mouse
+    // Drag handling for touch and mouse
     viewport.addEventListener("pointerdown", event => {
-
-      if (event.pointerType === "mouse" && event.button !== 0) {
-        return;
-      }
+      if (event.pointerType === "mouse" && event.button !== 0) return;
 
       dragStartY = event.clientY;
       dragStartIndex = selectedIndex;
       activePointerId = event.pointerId;
 
-      viewport.style.cursor = "grabbing";
+      viewport.classList.add("is-dragging");
       track.style.transition = "none";
 
       try {
         viewport.setPointerCapture(event.pointerId);
       } catch (error) {
-        console.warn("Pointer capture unavailable:", error);
+        // Pointer capture may not be available in every browser.
       }
 
       event.preventDefault();
     });
 
     viewport.addEventListener("pointermove", event => {
-
       if (
         dragStartY === null ||
         event.pointerId !== activePointerId
@@ -247,41 +147,36 @@
       }
 
       const movement = event.clientY - dragStartY;
-
       const offset =
         ITEM_HEIGHT -
         dragStartIndex * ITEM_HEIGHT +
         movement;
 
-      track.style.transform =
-        `translateY(${offset}px)`;
-
+      track.style.transform = `translate3d(0, ${offset}px, 0)`;
       event.preventDefault();
     });
 
     function finishDrag(event, commit = true) {
-
       if (
         dragStartY === null ||
+        !event ||
         event.pointerId !== activePointerId
       ) {
         return;
       }
 
       const movement = event.clientY - dragStartY;
-
       const steps = commit
         ? Math.round(movement / ITEM_HEIGHT)
         : 0;
 
-      const newIndex = dragStartIndex - steps;
+      const nextIndex = dragStartIndex - steps;
 
       dragStartY = null;
       activePointerId = null;
+      viewport.classList.remove("is-dragging");
 
-      viewport.style.cursor = "grab";
-
-      setIndex(newIndex, true);
+      setIndex(nextIndex, true, true);
     }
 
     viewport.addEventListener("pointerup", event => {
@@ -295,35 +190,41 @@
     // Desktop mouse wheel support
     viewport.addEventListener("wheel", event => {
       event.preventDefault();
-
       setIndex(
-        selectedIndex + (event.deltaY > 0 ? 1 : -1)
+        selectedIndex + (event.deltaY > 0 ? 1 : -1),
+        true,
+        true
       );
     }, { passive: false });
 
-    // Validation status: correct, wrong or neutral
-    function setStatus(status) {
+    // Keyboard support
+    viewport.addEventListener("keydown", event => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setIndex(selectedIndex + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setIndex(selectedIndex - 1);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        setIndex(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        setIndex(options.length - 1);
+      }
+    });
 
-      let colour = "#cbd5e1";
-      let background = "rgba(255,255,255,0.12)";
+    function setStatus(status) {
+      viewport.classList.remove("is-correct", "is-wrong");
 
       if (status === "correct") {
-        colour = "#16a34a";
-        background = "rgba(22,163,74,0.10)";
+        viewport.classList.add("is-correct");
+      } else if (status === "wrong") {
+        viewport.classList.add("is-wrong");
       }
-
-      if (status === "wrong") {
-        colour = "#dc2626";
-        background = "rgba(220,38,38,0.10)";
-      }
-
-      viewport.style.borderColor = colour;
-      selectionFrame.style.borderTopColor = colour;
-      selectionFrame.style.borderBottomColor = colour;
-      selectionFrame.style.background = background;
     }
 
-    // Initial empty selection
+    // Initial random position supplied by practice.js
     render(false);
 
     return {
@@ -333,11 +234,10 @@
 
       setStatus,
 
-      reset() {
-        setIndex(0, false);
-        setStatus(null);
+      setSelected(name, smooth = true) {
+        const index = options.findIndex(option => option.name === name);
+        if (index >= 0) setIndex(index, smooth, false);
       }
     };
   };
-
 })();
