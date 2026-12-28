@@ -1,58 +1,42 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta name="theme-color" content="#f7f7f4">
   <title>Resistor Scanner | OHM.</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body class="scanner-page">
 
   <header class="scanner-header">
-
     <div class="scanner-topbar">
-
-      <a href="index.html" class="scanner-brand">
+      <a href="index.html" class="scanner-brand" aria-label="OHM home">
         <svg viewBox="0 0 52 40" aria-hidden="true">
-          <path d="M2 20 H10 L16 8 L25 32 L34 8 L42 20 H50"/>
+          <path d="M2 20 H10 L16 8 L25 32 L34 8 L42 20 H50" />
         </svg>
         <span>OHM<span class="scanner-brand-dot">.</span></span>
       </a>
-
       <a href="index.html" class="scanner-back">Home</a>
-
     </div>
-
     <h1>Resistor Scanner</h1>
-
   </header>
 
   <main class="scanner-main">
-
-    <section id="input-section">
-
-      <video id="webcam" autoplay muted playsinline></video>
-      <canvas id="output-canvas"></canvas>
-
+    <section id="input-section" aria-label="Resistor camera">
+      <video id="webcam" muted playsinline></video>
+      <canvas id="output-canvas" hidden></canvas>
     </section>
 
-    <section id="result-section">
+    <section id="result-section" aria-live="polite">
       <div id="label-container"></div>
     </section>
 
-    <!-- Only shown if automatic camera startup fails -->
-    <button id="start-btn" type="button" hidden>
-      Try again
-    </button>
-
+    <button id="start-btn" type="button" hidden>Try again</button>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
   <script src="script.js"></script>
-
 </body>
 </html>
