@@ -433,7 +433,7 @@
   // ----------------------------------------------------
   // 3D-STYLE COLOUR WHEELS — SWATCHES ONLY, NO ARROWS
   // ----------------------------------------------------
-  function createColorWheel(parent, title, colors, selectedName, onChange) {
+   function createColorWheel(parent, title, colors, selectedName, onChange) {
     const group = makeElement("div", "scanner-wheel-group");
     const heading = makeElement("div", "scanner-wheel-title", title);
     const viewport = makeElement("div", "scanner-wheel-viewport");
@@ -442,8 +442,34 @@
     viewport.tabIndex = 0;
 
     const track = makeElement("div", "scanner-wheel-track");
+    Object.assign(track.style, {
+      display: "flex",
+      flexDirection: "column",
+      gap: "0",
+      margin: "0",
+      padding: "0",
+      top: "0",
+      left: "0",
+      right: "0",
+      position: "absolute",
+      width: "100%",
+      willChange: "transform"
+    });
+
+    // Force every colour row to use exactly the same height.
     colors.forEach((color) => {
       const item = makeElement("div", "scanner-wheel-item");
+      item.style.setProperty("height", `${ITEM_HEIGHT}px`, "important");
+      item.style.setProperty("min-height", `${ITEM_HEIGHT}px`, "important");
+      item.style.setProperty("max-height", `${ITEM_HEIGHT}px`, "important");
+      item.style.setProperty("flex", `0 0 ${ITEM_HEIGHT}px`, "important");
+      item.style.setProperty("box-sizing", "border-box", "important");
+      item.style.setProperty("margin", "0", "important");
+      item.style.setProperty("padding", "0", "important");
+      item.style.setProperty("display", "flex", "important");
+      item.style.setProperty("align-items", "center", "important");
+      item.style.setProperty("justify-content", "center", "important");
+
       const swatch = makeElement("span", "scanner-wheel-swatch");
       swatch.style.setProperty("--swatch-colour", color.hex);
       swatch.setAttribute("aria-hidden", "true");
@@ -453,6 +479,8 @@
 
     const selection = makeElement("div", "scanner-wheel-selection");
     selection.setAttribute("aria-hidden", "true");
+    selection.style.setProperty("height", `${ITEM_HEIGHT}px`, "important");
+    selection.style.setProperty("box-sizing", "border-box", "important");
     viewport.append(track, selection);
     group.append(heading, viewport);
     parent.appendChild(group);
@@ -460,24 +488,47 @@
     let selectedIndex = colors.findIndex((color) => color.name === selectedName);
     if (selectedIndex < 0) selectedIndex = 0;
 
-    // Measure the rendered row instead of assuming its CSS height.
-    // This keeps the selected colour centred on every screen size.
-    function getItemHeight() {
-      const measuredHeight = track.firstElementChild?.getBoundingClientRect().height;
-      return measuredHeight > 0 ? measuredHeight : ITEM_HEIGHT;
+    function getViewportInnerHeight() {
+      return viewport.clientHeight || 106;
     }
 
+    function getSelectionTop() {
+      return (getViewportInnerHeight() - ITEM_HEIGHT) / 2;
+    }
+
+    // Measure the selected row's actual position inside the track.
+    // This avoids relying on an assumed row height or stale first-render layout.
     function getCenteredOffset(index) {
-      const itemHeight = getItemHeight();
-      return (viewport.clientHeight - itemHeight) / 2 - index * itemHeight;
+      const selectedItem = track.children[index];
+      if (!selectedItem) return getSelectionTop();
+
+      const trackRect = track.getBoundingClientRect();
+      const itemRect = selectedItem.getBoundingClientRect();
+      const itemTopInsideTrack = itemRect.top - trackRect.top;
+      const itemCentreInsideTrack = itemTopInsideTrack + itemRect.height / 2;
+      const targetCentre = getSelectionTop() + ITEM_HEIGHT / 2;
+
+      return targetCentre - itemCentreInsideTrack;
+    }
+
+    function getRowHeight(index) {
+      const row = track.children[index];
+      const measured = row?.getBoundingClientRect().height || 0;
+      return measured > 0 ? measured : ITEM_HEIGHT;
     }
 
     function renderWheel(smooth = true) {
+      const selectionTop = getSelectionTop();
+      selection.style.setProperty("top", `${selectionTop}px`, "important");
+      selection.style.setProperty("height", `${ITEM_HEIGHT}px`, "important");
+
       const offset = getCenteredOffset(selectedIndex);
-      track.style.transition = smooth ? "transform 170ms cubic-bezier(.2,.8,.2,1)" : "none";
+      track.style.transition = smooth
+        ? "transform 170ms cubic-bezier(.2,.8,.2,1)"
+        : "none";
       track.style.transform = `translate3d(0, ${offset}px, 0)`;
 
-      // Give the colour strip a subtle cylindrical depth effect.
+      // Keep a subtle cylindrical depth effect without moving the colour rows.
       Array.from(track.children).forEach((item, index) => {
         const distance = Math.abs(index - selectedIndex);
         item.style.opacity = distance === 0 ? "1" : distance === 1 ? "0.82" : "0.58";
@@ -503,11 +554,13 @@
       activePointerId = event.pointerId;
       viewport.classList.add("is-dragging");
       track.style.transition = "none";
+
       try {
         viewport.setPointerCapture(event.pointerId);
       } catch (error) {
         console.debug("Pointer capture is unavailable:", error);
       }
+
       event.preventDefault();
     });
 
@@ -525,7 +578,8 @@
       let nextIndex = dragStartIndex;
       if (commit && event) {
         const movement = event.clientY - dragStartY;
-        nextIndex = dragStartIndex - Math.round(movement / getItemHeight());
+        const rowHeight = getRowHeight(dragStartIndex);
+        nextIndex = dragStartIndex - Math.round(movement / rowHeight);
       }
 
       dragStartY = null;
@@ -536,6 +590,7 @@
 
     viewport.addEventListener("pointerup", (event) => finishDrag(event, true));
     viewport.addEventListener("pointercancel", (event) => finishDrag(event, false));
+
     viewport.addEventListener("wheel", (event) => {
       event.preventDefault();
       setSelectedIndex(selectedIndex + (event.deltaY > 0 ? 1 : -1));
@@ -551,9 +606,15 @@
       }
     });
 
+    // First position after CSS/layout is applied, then confirm after the next paint.
     renderWheel(false);
-  }
+    requestAnimationFrame(() => {
+      renderWheel(false);
+      requestAnimationFrame(() => renderWheel(false));
+    });
 
+    window.addEventListener("resize", () => renderWheel(false), { passive: true });
+  }
   function createFixedGoldBand(parent) {
     const group = makeElement("div", "scanner-wheel-group");
     const heading = makeElement("div", "scanner-wheel-title", "Band 4");
