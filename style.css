@@ -1515,3 +1515,364 @@ footer {
     padding: 23px 3px;
   }
 }
+
+
+/* =========================================
+   OHM — RESISTOR SCANNER
+========================================= */
+
+.scanner-page {
+  --scanner-bg: #f7f7f4;
+  --scanner-text: #151923;
+  --scanner-blue: #304fe8;
+  --scanner-line: #deded9;
+
+  display: block;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--scanner-bg);
+  color: var(--scanner-text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* HEADER */
+
+.scanner-page .scanner-header {
+  width: 88%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 0 30px;
+  border-bottom: 1px solid var(--scanner-line);
+  text-align: left;
+}
+
+.scanner-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scanner-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--scanner-text);
+  text-decoration: none;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.scanner-brand svg {
+  width: 38px;
+  fill: none;
+  stroke: var(--scanner-blue);
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.scanner-brand-dot {
+  color: var(--scanner-blue);
+}
+
+.scanner-back {
+  color: #656a73;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.scanner-back:hover {
+  color: var(--scanner-blue);
+}
+
+.scanner-page .scanner-header h1 {
+  margin: 42px 0 0;
+  font-size: clamp(29px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  color: var(--scanner-text);
+}
+
+/* MAIN LAYOUT */
+
+.scanner-page .scanner-main {
+  display: block;
+  width: 88%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 42px 0 80px;
+}
+
+.scanner-page #input-section {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.scanner-page .scanner-camera-frame {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #151923;
+  border: 1px solid var(--scanner-line);
+  border-radius: 0 !important;
+}
+
+.scanner-page #webcam {
+  border-radius: 0 !important;
+}
+
+/* CAMERA GUIDANCE */
+
+.scanner-page .scanner-camera-hint {
+  position: absolute;
+  top: 13px;
+  left: 12px;
+  right: 12px;
+  z-index: 6;
+
+  padding: 9px 10px;
+
+  color: rgba(255,255,255,0.88);
+  background: rgba(21,25,35,0.35);
+
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ZOOM OVERLAY */
+
+.scanner-page .scanner-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 8;
+
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 7px 12px;
+
+  width: 155px;
+  padding: 10px 12px;
+
+  background: rgba(247,247,244,0.95);
+  border: 1px solid rgba(21,25,35,0.18);
+}
+
+.scanner-zoom-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--scanner-text);
+}
+
+.scanner-page .scanner-zoom-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--scanner-blue);
+  text-align: right;
+}
+
+.scanner-page .scanner-zoom-slider {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 3px 0;
+  accent-color: var(--scanner-blue);
+  cursor: pointer;
+}
+
+.scanner-page .scanner-zoom-status {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #777;
+}
+
+.scanner-page .scanner-zoom-status:empty {
+  display: none;
+}
+
+/* PHOTO SHUTTER */
+
+.scanner-page #capture-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  max-width: 500px;
+  margin: 24px auto 0;
+}
+
+.scanner-page button {
+  font-family: Arial, Helvetica, sans-serif;
+  border-radius: 0 !important;
+}
+
+.scanner-page #capture-btn.scanner-shutter {
+  position: relative;
+
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px !important;
+  padding: 0 !important;
+  flex: 0 0 72px !important;
+
+  border: 5px solid white !important;
+  border-radius: 50% !important;
+  background: var(--scanner-blue) !important;
+  box-shadow: 0 0 0 1px var(--scanner-text);
+
+  color: transparent !important;
+  cursor: pointer;
+}
+
+.scanner-page #capture-btn.scanner-shutter::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: 22px;
+  height: 22px;
+
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+}
+
+.scanner-page #capture-btn.scanner-shutter:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+.scanner-page .scanner-shutter-label {
+  color: var(--scanner-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.scanner-page #retake-btn {
+  padding: 12px 20px !important;
+  border: 1px solid var(--scanner-text) !important;
+  background: transparent !important;
+  color: var(--scanner-text) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+
+.scanner-page #retake-btn:hover {
+  background: #e9e9e4 !important;
+}
+
+/* STATUS AND RESULT */
+
+.scanner-page #capture-status {
+  width: 100%;
+  max-width: 500px;
+  margin: 16px auto !important;
+  color: #656a73 !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  text-align: center;
+}
+
+.scanner-page #captured-preview {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 0 !important;
+}
+
+.scanner-page #result-section {
+  width: 100%;
+  max-width: 520px;
+  margin: 35px auto 0;
+  color: var(--scanner-text);
+}
+
+.scanner-page #label-container {
+  width: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.scanner-page #output-canvas {
+  display: none;
+}
+
+/* RETRY BUTTON — only shown after an error */
+
+.scanner-page #start-btn:not([hidden]) {
+  display: block;
+  margin: 20px auto;
+  padding: 12px 22px;
+  border: 1px solid var(--scanner-blue);
+  background: var(--scanner-blue);
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* HIDDEN ELEMENTS */
+
+.scanner-page #start-btn[hidden],
+.scanner-page #camera-controls[hidden],
+.scanner-page #capture-controls[hidden] {
+  display: none !important;
+}
+
+/* REMOVE UNNECESSARY ROUNDING */
+
+.scanner-page #result-section * {
+  border-radius: 0 !important;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+  .scanner-page .scanner-header,
+  .scanner-page .scanner-main {
+    width: 90%;
+  }
+
+  .scanner-page .scanner-header {
+    padding-top: 22px;
+  }
+
+  .scanner-page .scanner-header h1 {
+    margin-top: 32px;
+    font-size: 30px;
+  }
+
+  .scanner-page .scanner-main {
+    padding-top: 28px;
+  }
+
+  .scanner-page .scanner-zoom {
+    right: 8px;
+    bottom: 8px;
+    width: 140px;
+    padding: 8px 10px;
+  }
+
+  .scanner-page .scanner-camera-hint {
+    top: 9px;
+    left: 8px;
+    right: 8px;
+    font-size: 10px;
+  }
+
+}
+
