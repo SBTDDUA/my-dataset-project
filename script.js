@@ -1299,18 +1299,21 @@ function stopScanner() {
 }
 
 // BUTTON EVENTS
+// BUTTON EVENTS
+
 startBtn.addEventListener("click", () => {
-  if (isRunning) {
-    stopScanner();
-  } else {
-    startScanner();
-  }
+  startScanner();
 });
 
 captureBtn.addEventListener("click", captureAndAnalyze);
 retakeBtn.addEventListener("click", retakePhoto);
 
 window.addEventListener("pagehide", stopScanner);
+
+// AUTOMATIC START
+
+startBtn.hidden = true;
+startScanner();
 // Automatically start the scanner when the page opens
 startBtn.hidden = true;
 startScanner();
