@@ -195,8 +195,6 @@ webcamFrameWrapper.appendChild(cameraHint);
 const originalWebcamDisplay = webcam.style.display;
 
 
-const originalWebcamDisplay = webcam.style.display;
-
 // GENERIC HELPERS
 function createElement(tag, text, styles = {}) {
   const element = document.createElement(tag);
