@@ -1879,3 +1879,598 @@ footer {
 .scanner-page #start-btn[hidden] {
   display: none !important;
 }
+
+/* =====================================================
+   OHM — RESISTOR SCANNER
+   Add this entire section to the BOTTOM of style.css.
+   Do not replace the rest of the site's stylesheet.
+===================================================== */
+
+.scanner-page {
+  --scanner-bg: #f7f7f4;
+  --scanner-text: #151923;
+  --scanner-blue: #304fe8;
+  --scanner-muted: #737782;
+  --scanner-line: #deded9;
+  display: block;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--scanner-bg);
+  color: var(--scanner-text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.scanner-page *,
+.scanner-page *::before,
+.scanner-page *::after {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.scanner-page .scanner-header {
+  width: 88%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 0 30px;
+  border-bottom: 1px solid var(--scanner-line);
+  text-align: left;
+}
+
+.scanner-page .scanner-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scanner-page .scanner-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--scanner-text);
+  text-decoration: none;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.scanner-page .scanner-brand svg {
+  display: block;
+  width: 38px;
+  height: 30px;
+  fill: none;
+  stroke: var(--scanner-blue);
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.scanner-page .scanner-brand-dot {
+  color: var(--scanner-blue);
+}
+
+.scanner-page .scanner-back {
+  color: var(--scanner-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.scanner-page .scanner-back:hover {
+  color: var(--scanner-blue);
+}
+
+.scanner-page .scanner-header h1 {
+  margin: 38px 0 0;
+  color: var(--scanner-text);
+  font-size: clamp(29px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -1.5px;
+}
+
+.scanner-page .scanner-main {
+  display: block;
+  width: 88%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 38px 0 80px;
+}
+
+.scanner-page #input-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0;
+  gap: 0;
+}
+
+/* The camera and the captured photo share this square frame. */
+.scanner-page .scanner-camera-frame {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  margin: 0 auto;
+  background: #17191f;
+  border: 1px solid #d5d7dc;
+  border-radius: 0 !important;
+  line-height: 0;
+}
+
+.scanner-page #webcam,
+.scanner-page .scanner-captured-preview {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover;
+  object-position: center;
+  border: 0;
+  border-radius: 0 !important;
+  background: #17191f;
+}
+
+.scanner-page .scanner-captured-preview[hidden],
+.scanner-page #webcam[hidden] {
+  display: none !important;
+}
+
+/* Vertical guide frame: keep the resistor upright and centred. */
+.scanner-page .scanner-guide-frame {
+  position: absolute;
+  z-index: 4;
+  top: 10%;
+  left: 34%;
+  width: 32%;
+  height: 80%;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+}
+
+.scanner-page .scanner-guide-frame[hidden] {
+  display: none !important;
+}
+
+.scanner-page .scanner-camera-hint {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  padding: 9px 12px;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(21, 25, 35, 0.38);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+}
+
+.scanner-page .scanner-camera-hint[hidden] {
+  display: none !important;
+}
+
+/* Full-width zoom control sits BELOW the square preview. */
+.scanner-page .scanner-zoom {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  margin: 16px auto 0;
+  padding: 12px 0 2px;
+  border: 0;
+  background: transparent;
+}
+
+.scanner-page .scanner-zoom[hidden] {
+  display: none !important;
+}
+
+.scanner-page .scanner-zoom-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.scanner-page .scanner-zoom-label {
+  color: var(--scanner-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.scanner-page .scanner-zoom-value {
+  color: var(--scanner-blue);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.scanner-page .scanner-zoom-slider {
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--scanner-blue);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.scanner-page .scanner-zoom-status {
+  margin: 4px 0 0;
+  color: var(--scanner-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.scanner-page .scanner-zoom-status:empty {
+  display: none;
+}
+
+/* Camera shutter. */
+.scanner-page .scanner-capture-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin: 18px auto 0;
+}
+
+.scanner-page .scanner-capture-controls[hidden] {
+  display: none !important;
+}
+
+.scanner-page .scanner-shutter {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  padding: 0;
+  border: 5px solid #fff;
+  border-radius: 50% !important;
+  background: var(--scanner-blue);
+  box-shadow: 0 0 0 1px #bfc3cc, 0 3px 8px rgba(20, 27, 45, 0.16);
+  cursor: pointer;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.scanner-page .scanner-shutter::after {
+  content: "";
+  position: absolute;
+  inset: 19px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+}
+
+.scanner-page .scanner-shutter:active {
+  transform: scale(0.96);
+}
+
+.scanner-page .scanner-shutter:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.scanner-page .scanner-shutter-label {
+  color: var(--scanner-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Status and recognition result. */
+.scanner-page #result-section {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  margin: 24px auto 0;
+  padding: 0;
+  text-align: left;
+}
+
+.scanner-page #label-container {
+  width: 100%;
+  color: var(--scanner-text);
+  text-align: left;
+}
+
+.scanner-page .scanner-status {
+  margin: 12px 0 0;
+  color: var(--scanner-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.scanner-page .scanner-status:empty {
+  display: none;
+}
+
+.scanner-page .scanner-value-panel {
+  margin: 0 0 24px;
+  padding: 22px 18px;
+  border: 1px solid var(--scanner-line);
+  background: #fff;
+  text-align: center;
+}
+
+.scanner-page .scanner-value-label {
+  margin-bottom: 8px;
+  color: var(--scanner-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.scanner-page .scanner-value-number {
+  color: var(--scanner-text);
+  font-size: clamp(30px, 6vw, 42px);
+  font-weight: 700;
+  letter-spacing: -1.2px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.scanner-page .scanner-correction-panel {
+  padding: 22px 18px 24px;
+  border: 1px solid var(--scanner-line);
+  background: #fff;
+}
+
+.scanner-page .scanner-correction-title {
+  margin: 0 0 7px;
+  color: var(--scanner-text);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.scanner-page .scanner-correction-help {
+  margin: 0 0 22px;
+  color: var(--scanner-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.scanner-page .scanner-wheels-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+  width: 100%;
+}
+
+.scanner-page .scanner-wheel-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  gap: 9px;
+}
+
+.scanner-page .scanner-wheel-title {
+  color: #555b66;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* The wheel has a recessed channel, highlights and glossy colour chips. */
+.scanner-page .scanner-wheel-viewport {
+  position: relative;
+  width: 100%;
+  max-width: 88px;
+  height: 144px;
+  overflow: hidden;
+  border: 1px solid #c9cdd5;
+  background: linear-gradient(90deg, #e5e7eb 0%, #fafafa 18%, #f3f4f6 82%, #dfe2e7 100%);
+  box-shadow:
+    inset 0 8px 12px rgba(20, 27, 45, 0.10),
+    inset 0 -8px 12px rgba(20, 27, 45, 0.09),
+    0 2px 4px rgba(20, 27, 45, 0.08);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scanner-page .scanner-wheel-viewport::before,
+.scanner-page .scanner-wheel-viewport::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  height: 34px;
+  pointer-events: none;
+}
+
+.scanner-page .scanner-wheel-viewport::before {
+  top: 0;
+  background: linear-gradient(to bottom, rgba(247, 248, 250, 0.96), rgba(247, 248, 250, 0));
+}
+
+.scanner-page .scanner-wheel-viewport::after {
+  bottom: 0;
+  background: linear-gradient(to top, rgba(229, 231, 235, 0.96), rgba(229, 231, 235, 0));
+}
+
+.scanner-page .scanner-wheel-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.scanner-page .scanner-wheel-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.scanner-page .scanner-wheel-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  padding: 0 10px;
+}
+
+.scanner-page .scanner-wheel-swatch {
+  display: block;
+  width: min(58px, 78%);
+  height: 27px;
+  border: 1px solid rgba(20, 27, 45, 0.25);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.50) 0%,
+    var(--swatch-colour) 34%,
+    var(--swatch-colour) 72%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.52),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.24),
+    0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.scanner-page .scanner-wheel-selection {
+  position: absolute;
+  z-index: 3;
+  top: 48px;
+  left: 3px;
+  right: 3px;
+  height: 48px;
+  border: 2px solid var(--scanner-blue);
+  background: rgba(48, 79, 232, 0.045);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 1px 4px rgba(48, 79, 232, 0.08);
+  pointer-events: none;
+}
+
+.scanner-page .scanner-wheel-fixed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+
+.scanner-page .scanner-wheel-fixed .scanner-wheel-swatch {
+  width: 58%;
+  height: 27px;
+}
+
+.scanner-page .scanner-error-message {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #e4c9a8;
+  background: #fffaf3;
+  color: #82521c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* New scan is deliberately placed after the result and all correction wheels. */
+.scanner-page .scanner-new-scan {
+  display: block;
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 15px 20px;
+  border: 1px solid var(--scanner-blue);
+  border-radius: 0 !important;
+  background: var(--scanner-blue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.scanner-page .scanner-new-scan:hover {
+  background: #243fc8;
+}
+
+.scanner-page .scanner-retry:not([hidden]) {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  margin: 18px auto 0;
+  padding: 13px 18px;
+  border: 1px solid var(--scanner-blue);
+  border-radius: 0 !important;
+  background: var(--scanner-blue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scanner-page [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .scanner-page .scanner-header,
+  .scanner-page .scanner-main {
+    width: 90%;
+  }
+
+  .scanner-page .scanner-header {
+    padding-top: 22px;
+  }
+
+  .scanner-page .scanner-header h1 {
+    margin-top: 30px;
+    font-size: 30px;
+  }
+
+  .scanner-page .scanner-main {
+    padding-top: 26px;
+  }
+
+  .scanner-page .scanner-camera-hint {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+
+  .scanner-page .scanner-wheels-row {
+    gap: 7px;
+  }
+
+  .scanner-page .scanner-wheel-viewport {
+    height: 138px;
+  }
+
+  .scanner-page .scanner-wheel-item {
+    height: 46px;
+  }
+
+  .scanner-page .scanner-wheel-selection {
+    top: 46px;
+    height: 46px;
+  }
+
+  .scanner-page .scanner-wheel-swatch {
+    width: 76%;
+    height: 24px;
+  }
+
+  .scanner-page .scanner-wheel-fixed .scanner-wheel-swatch {
+    height: 24px;
+  }
+}
