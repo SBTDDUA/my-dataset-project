@@ -586,6 +586,12 @@
 
     const wheelsRow = makeElement("div", "scanner-wheels-row");
 
+    // Attach the wheel container BEFORE measuring wheel dimensions.
+    // Otherwise the viewport has zero height during the first render,
+    // which places the detected colour between two swatches initially.
+    correctionPanel.append(correctionTitle, correctionHelp, wheelsRow);
+    container.append(resultPanel, correctionPanel);
+
     const first = FIRST_DIGIT_COLORS.find((colour) => colour.name === resistor.bands[0]) || FIRST_DIGIT_COLORS[0];
     const second = SECOND_DIGIT_COLORS.find((colour) => colour.name === resistor.bands[1]) || SECOND_DIGIT_COLORS[0];
     const multiplier = MULTIPLIER_COLORS.find((colour) => colour.name === resistor.bands[2]) || MULTIPLIER_COLORS[1];
@@ -615,8 +621,6 @@
     });
 
     createFixedGoldBand(wheelsRow);
-    correctionPanel.append(correctionTitle, correctionHelp, wheelsRow);
-    container.append(resultPanel, correctionPanel);
   }
 
   function renderPrediction(predictions) {
