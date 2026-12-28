@@ -127,7 +127,11 @@ webcam.style.maxWidth = "100%";
 
 // ---------- CAMERA GUIDANCE FRAME ----------
 
+
+// ---------- CAMERA GUIDANCE FRAME ----------
+
 const webcamFrameWrapper = document.createElement("div");
+webcamFrameWrapper.className = "scanner-camera-frame";
 
 webcamFrameWrapper.style.cssText = `
   position: relative;
@@ -135,7 +139,7 @@ webcamFrameWrapper.style.cssText = `
   max-width: 500px;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 0;
   line-height: 0;
   margin: 0 auto;
   background: #111;
@@ -153,27 +157,43 @@ webcam.style.height = "100%";
 webcam.style.objectFit = "cover";
 webcam.style.objectPosition = "center";
 
-// Central frame for positioning the resistor
-const guideFrame = document.createElement("div");
+// Central horizontal guide
 
+const guideFrame = document.createElement("div");
 guideFrame.id = "guide-frame";
 
 guideFrame.style.cssText = `
   position: absolute;
-  left: 32%;
-  top: 10%;
-  width: 36%;
-  height: 80%;
+  left: 10%;
+  top: 36%;
+  width: 80%;
+  height: 28%;
   box-sizing: border-box;
-  border: 2px solid white;
-  border-radius: 10px;
-  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.20);
+  border: 2px solid rgba(255,255,255,0.9);
+  border-radius: 0;
+  box-shadow: 0 0 0 999px rgba(0,0,0,0.14);
   pointer-events: none;
   z-index: 5;
 `;
 
 webcamFrameWrapper.appendChild(guideFrame);
 guideFrame.style.display = "none";
+
+// Camera guidance text
+
+const cameraHint = createElement(
+  "div",
+  "Centre the resistor • Keep it in focus • Use good lighting"
+);
+
+cameraHint.id = "camera-hint";
+cameraHint.className = "scanner-camera-hint";
+cameraHint.hidden = true;
+
+webcamFrameWrapper.appendChild(cameraHint);
+
+const originalWebcamDisplay = webcam.style.display;
+
 
 const originalWebcamDisplay = webcam.style.display;
 
@@ -215,96 +235,99 @@ function formatResistance(ohms) {
 }
 
 // CAMERA CONTROLS
-const cameraControls = createElement("div", undefined, {
-  display: "flex",
-  flexDirection: "column",
-  gap: "8px",
-  margin: "15px 0"
-});
 
+// CAMERA CONTROLS
+
+const cameraControls = createElement("div");
 cameraControls.id = "camera-controls";
+cameraControls.className = "scanner-zoom";
+cameraControls.hidden = true;
 
-const zoomLabel = createElement(
-  "label",
-  "Camera zoom:",
-  { fontWeight: "600" }
-);
+const zoomLabel = createElement("label", "Zoom");
+zoomLabel.htmlFor = "zoom-select";
+zoomLabel.className = "scanner-zoom-label";
 
-const zoomSelect = document.createElement("select");
+const zoomValue = createElement("output", "1×");
+zoomValue.className = "scanner-zoom-value";
+
+const zoomSelect = document.createElement("input");
+zoomSelect.type = "range";
 zoomSelect.id = "zoom-select";
-
-[1, 2, 3, 4, 5].forEach(value => {
-  const option = document.createElement("option");
-  option.value = value;
-  option.textContent = `${value}×`;
-  zoomSelect.appendChild(option);
-});
-
+zoomSelect.className = "scanner-zoom-slider";
+zoomSelect.min = "1";
+zoomSelect.max = "5";
+zoomSelect.step = "0.1";
 zoomSelect.value = "1";
 zoomSelect.disabled = true;
+zoomSelect.setAttribute("aria-label", "Camera zoom");
 
-zoomSelect.style.cssText = `
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  font-size: 16px;
-  width: 100%;
-  background: white;
-`;
-
-const zoomStatus = createElement("p", "", {
-  fontSize: "13px",
-  margin: "0"
-});
-
+const zoomStatus = createElement("span", "");
 zoomStatus.id = "zoom-status";
+zoomStatus.className = "scanner-zoom-status";
 zoomStatus.setAttribute("aria-live", "polite");
 
-cameraControls.append(zoomLabel, zoomSelect, zoomStatus);
-startBtn.insertAdjacentElement("afterend", cameraControls);
+cameraControls.append(
+  zoomLabel,
+  zoomValue,
+  zoomSelect,
+  zoomStatus
+);
+
+webcamFrameWrapper.appendChild(cameraControls);
 
 // PHOTO CONTROLS
-const captureControls = createElement("div", undefined, {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "10px",
-  margin: "15px 0"
-});
 
+const captureControls = createElement("div");
 captureControls.id = "capture-controls";
+captureControls.className = "scanner-capture-controls";
+captureControls.hidden = true;
 
-function styleButton(button, background) {
+function styleButton(button) {
   button.type = "button";
-  button.style.cssText = `
-    padding: 13px 18px;
-    border: none;
-    border-radius: 9px;
-    background: ${background};
-    color: white;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    flex: 1;
-  `;
+  button.className = "scanner-action-button";
 }
+
+// Take photo
 
 const captureBtn = document.createElement("button");
 captureBtn.id = "capture-btn";
-captureBtn.textContent = "📸 Maak foto";
+captureBtn.textContent = "";
+captureBtn.setAttribute("aria-label", "Take photo");
+captureBtn.title = "Take photo";
 captureBtn.disabled = true;
-styleButton(captureBtn, "#2563eb");
+
+styleButton(captureBtn);
+captureBtn.classList.add("scanner-shutter");
+
+// Text underneath the shutter
+
+const captureLabel = createElement("span", "Take photo");
+captureLabel.className = "scanner-shutter-label";
+
+// Retake photo
 
 const retakeBtn = document.createElement("button");
 retakeBtn.id = "retake-btn";
-retakeBtn.textContent = "↻ Opnieuw proberen";
+retakeBtn.textContent = "Retake photo";
 retakeBtn.disabled = true;
 retakeBtn.style.display = "none";
-styleButton(retakeBtn, "#475569");
 
-captureControls.append(captureBtn, retakeBtn);
-cameraControls.insertAdjacentElement("afterend", captureControls);
+styleButton(retakeBtn);
+retakeBtn.classList.add("scanner-retake");
+
+captureControls.append(
+  captureBtn,
+  captureLabel,
+  retakeBtn
+);
+
+webcamFrameWrapper.insertAdjacentElement(
+  "afterend",
+  captureControls
+);
 
 // CAPTURED PHOTO PREVIEW
+
 const capturedCanvas = document.createElement("canvas");
 capturedCanvas.id = "captured-preview";
 
@@ -313,23 +336,27 @@ capturedCanvas.style.cssText = `
   width: 100%;
   max-width: 100%;
   height: auto;
-  border-radius: 10px;
+  border-radius: 0;
   margin-top: 12px;
 `;
 
-webcamFrameWrapper.insertAdjacentElement("afterend", capturedCanvas);
+webcamFrameWrapper.insertAdjacentElement(
+  "afterend",
+  capturedCanvas
+);
 
 // STATUS MESSAGE
-const captureStatus = createElement("p", "", {
-  fontSize: "14px",
-  lineHeight: "1.5",
-  margin: "10px 0",
-  color: "#555"
-});
+
+const captureStatus = createElement("p", "");
 
 captureStatus.id = "capture-status";
 captureStatus.setAttribute("aria-live", "polite");
-captureControls.insertAdjacentElement("afterend", captureStatus);
+
+captureControls.insertAdjacentElement(
+  "afterend",
+  captureStatus
+);
+
 
 // MODEL
 async function loadModel() {
@@ -376,9 +403,12 @@ async function openRearCamera() {
 }
 
 // NATIVE CAMERA ZOOM (PRESERVED)
+
 function detectNativeZoom(track) {
   zoomRange = null;
   zoomSelect.disabled = true;
+  zoomStatus.textContent = "";
+  zoomValue.textContent = "—";
 
   let capabilities = {};
 
@@ -393,11 +423,10 @@ function detectNativeZoom(track) {
   if (
     !capabilities.zoom ||
     typeof capabilities.zoom.min !== "number" ||
-    typeof capabilities.zoom.max !== "number"
+    typeof capabilities.zoom.max !== "number" ||
+    capabilities.zoom.max <= capabilities.zoom.min
   ) {
-    zoomStatus.textContent =
-      "Echte camerazoom wordt niet aangeboden door deze browser.";
-
+    zoomStatus.textContent = "Zoom unavailable";
     return false;
   }
 
@@ -405,35 +434,27 @@ function detectNativeZoom(track) {
 
   const min = zoomRange.min;
   const max = zoomRange.max;
+  const step = Number(zoomRange.step) || 0;
 
-  Array.from(zoomSelect.options).forEach(option => {
-    const value = Number(option.value);
-    option.disabled = value < min || value > max;
-  });
+  let defaultZoom = Math.min(max, Math.max(min, 1));
 
-  const availableOptions = Array.from(zoomSelect.options)
-    .filter(option => !option.disabled);
-
-  if (availableOptions.length === 0) {
-    zoomRange = null;
-    zoomStatus.textContent =
-      "Deze camera biedt niet de gekozen zoomstanden aan.";
-
-    return false;
+  if (step > 0) {
+    defaultZoom =
+      min + Math.round((defaultZoom - min) / step) * step;
   }
 
-  const defaultOption = availableOptions.find(
-    option => Number(option.value) === 1
-  ) || availableOptions[0];
+  zoomSelect.min = String(min);
+  zoomSelect.max = String(max);
+  zoomSelect.step = step > 0 ? String(step) : "any";
+  zoomSelect.value = String(defaultZoom);
 
-  zoomSelect.value = defaultOption.value;
   zoomSelect.disabled = false;
-
-  zoomStatus.textContent =
-    "Echte camerazoom beschikbaar. Kies je gewenste vergroting.";
+  zoomValue.textContent = `${defaultZoom.toFixed(1)}×`;
 
   return true;
 }
+
+
 
 async function applyHardwareZoom(value) {
   if (!stream || !zoomRange) return;
@@ -444,6 +465,7 @@ async function applyHardwareZoom(value) {
   const step = Number(zoomRange.step) || 0;
 
   let actualZoom = Number(value);
+
   actualZoom = Math.max(min, Math.min(max, actualZoom));
 
   if (step > 0) {
@@ -456,20 +478,25 @@ async function applyHardwareZoom(value) {
       advanced: [{ zoom: actualZoom }]
     });
 
-    zoomStatus.textContent =
-      `Echte camerazoom ingesteld op ${actualZoom.toFixed(1)}×.`;
+    zoomSelect.value = String(actualZoom);
+    zoomValue.textContent = `${actualZoom.toFixed(1)}×`;
+    zoomStatus.textContent = "";
 
   } catch (error) {
     console.error("Hardware zoom failed:", error);
-
-    zoomStatus.textContent =
-      "Deze zoomstand kon niet door de camera worden ingesteld.";
+    zoomStatus.textContent = "Could not change zoom.";
   }
 }
+
+zoomSelect.addEventListener("input", () => {
+  zoomValue.textContent =
+    `${Number(zoomSelect.value).toFixed(1)}×`;
+});
 
 zoomSelect.addEventListener("change", async () => {
   await applyHardwareZoom(zoomSelect.value);
 });
+
 
 // ======================================================
 // SLOT-MACHINE COLOUR WHEEL
@@ -1097,8 +1124,8 @@ playShutterSound();
       capturedCanvas.height
     );
 
-webcam.style.display = "none";
-guideFrame.style.display = "none";
+webcamFrameWrapper.style.display = "none";
+cameraHint.hidden = true;
 capturedCanvas.style.display = "block";
 
     captureStatus.textContent =
@@ -1113,6 +1140,7 @@ capturedCanvas.style.display = "block";
       "Analyse voltooid. Je kunt de kleurcode hieronder handmatig aanpassen.";
 
     captureBtn.style.display = "none";
+    captureLabel.style.display = "none";
     retakeBtn.style.display = "block";
 
   } catch (error) {
@@ -1134,15 +1162,20 @@ capturedCanvas.style.display = "block";
 }
 
 // RETAKE PHOTO
+
 function retakePhoto() {
   if (!isRunning) return;
 
   capturedCanvas.style.display = "none";
-webcam.style.display = originalWebcamDisplay || "block";
-guideFrame.style.display = "block";
-  
+  webcamFrameWrapper.style.display = "block";
+
+  webcam.style.display = originalWebcamDisplay || "block";
+  guideFrame.style.display = "block";
+  cameraHint.hidden = false;
+
   captureBtn.style.display = "block";
   captureBtn.disabled = false;
+  captureLabel.style.display = "block";
 
   retakeBtn.style.display = "none";
   retakeBtn.disabled = true;
@@ -1150,45 +1183,53 @@ guideFrame.style.display = "block";
   zoomSelect.disabled = !zoomRange;
 
   labelContainer.textContent = "";
-
-  captureStatus.textContent =
-    "Richt je camera op een weerstand en maak een nieuwe foto.";
+  captureStatus.textContent = "Ready for another photo.";
 }
 
 // START SCANNER
+
 async function startScanner() {
-  guideFrame.style.display = "block";
+  startBtn.hidden = true;
   startBtn.disabled = true;
+
   captureBtn.disabled = true;
   zoomSelect.disabled = true;
 
-  captureStatus.textContent = "AI-model wordt geladen...";
+  cameraHint.hidden = true;
+  webcamFrameWrapper.style.display = "block";
+
+  captureStatus.textContent = "Loading model...";
 
   try {
     await loadModel();
 
-    captureStatus.textContent = "Achtercamera wordt gestart...";
+    captureStatus.textContent = "Opening camera...";
 
     const track = await openRearCamera();
 
     isRunning = true;
-    startBtn.textContent = "Stop camera";
 
     detectNativeZoom(track);
 
+    webcamFrameWrapper.style.display = "block";
     capturedCanvas.style.display = "none";
     webcam.style.display = originalWebcamDisplay;
 
+    guideFrame.style.display = "block";
+    cameraHint.hidden = false;
+
+    cameraControls.hidden = false;
+    captureControls.hidden = false;
+
     captureBtn.style.display = "block";
     captureBtn.disabled = false;
+    captureLabel.style.display = "block";
 
     retakeBtn.style.display = "none";
     retakeBtn.disabled = true;
 
     labelContainer.textContent = "";
-
-    captureStatus.textContent =
-      "Camera klaar! Stel je weerstand scherp en druk op Maak foto.";
+    captureStatus.textContent = "";
 
   } catch (error) {
     console.error("Scanner startup failed:", error);
@@ -1196,18 +1237,27 @@ async function startScanner() {
     stopVideoStream();
 
     isRunning = false;
-    startBtn.textContent = "Start";
+
+    guideFrame.style.display = "none";
+    cameraHint.hidden = true;
+
+    cameraControls.hidden = true;
+    captureControls.hidden = true;
+
+    startBtn.textContent = "Try again";
+    startBtn.hidden = false;
 
     captureBtn.disabled = true;
     zoomSelect.disabled = true;
 
     captureStatus.textContent =
-      `Camera kon niet worden gestart: ${error.message}`;
+      `Camera unavailable: ${error.message}`;
 
   } finally {
     startBtn.disabled = false;
   }
 }
+
 
 // STOP CAMERA
 function stopVideoStream() {
@@ -1263,3 +1313,6 @@ captureBtn.addEventListener("click", captureAndAnalyze);
 retakeBtn.addEventListener("click", retakePhoto);
 
 window.addEventListener("pagehide", stopScanner);
+// Automatically start the scanner when the page opens
+startBtn.hidden = true;
+startScanner();
