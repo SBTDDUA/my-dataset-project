@@ -31,13 +31,13 @@
 
   <main class="learn-main">
     <nav class="learn-tabs" role="tablist" aria-label="Learning topics">
-      <button class="learn-tab active" type="button" data-tab="colour" role="tab" aria-selected="true" aria-controls="panel-colour">Colour Codes</button>
-      <button class="learn-tab" type="button" data-tab="types" role="tab" aria-selected="false" aria-controls="panel-types">Types</button>
-      <button class="learn-tab" type="button" data-tab="applications" role="tab" aria-selected="false" aria-controls="panel-applications">Applications</button>
+      <button class="learn-tab active" id="tab-colour" type="button" data-tab="colour" role="tab" aria-selected="true" aria-controls="panel-colour">Colour Codes</button>
+      <button class="learn-tab" id="tab-types" type="button" data-tab="types" role="tab" aria-selected="false" aria-controls="panel-types">Types</button>
+      <button class="learn-tab" id="tab-applications" type="button" data-tab="applications" role="tab" aria-selected="false" aria-controls="panel-applications">Applications</button>
     </nav>
 
     <!-- COLOUR CODES -->
-    <section class="learn-panel active" id="panel-colour" role="tabpanel">
+    <section class="learn-panel active" id="panel-colour" role="tabpanel" aria-labelledby="tab-colour" tabindex="0">
       <div class="learn-section-heading">
         <p class="learn-section-label">01 / COLOUR CODES</p>
         <h2>Colour Codes</h2>
@@ -87,7 +87,7 @@
     </section>
 
     <!-- COMMON RESISTOR TYPES -->
-    <section class="learn-panel" id="panel-types" role="tabpanel" hidden>
+    <section class="learn-panel" id="panel-types" role="tabpanel" aria-labelledby="tab-types" tabindex="0" hidden>
       <div class="learn-section-heading">
         <p class="learn-section-label">02 / RESISTOR TYPES</p>
         <h2>Common Types</h2>
@@ -440,26 +440,25 @@
     </div>
 
     <div class="type-card-content">
-<div class="type-card-content">
-  <h3>Potentiometer</h3>
+      <h3>Potentiometer</h3>
 
-  <p>
-    A potentiometer is an adjustable resistor that changes
-    resistance as its moving contact is turned.
-  </p>
+      <p>
+        A potentiometer is an adjustable resistor that changes
+        resistance as its moving contact is turned.
+      </p>
 
-  <ul>
-    <li>Allows manual adjustment.</li>
-    <li>Often used for volume and control settings.</li>
-    <li>Can function as a variable resistor or voltage divider.</li>
-  </ul>
+      <ul>
+        <li>Allows manual adjustment.</li>
+        <li>Often used for volume and control settings.</li>
+        <li>Can function as a variable resistor or voltage divider.</li>
+      </ul>
+    </div>
+  </article>
 </div>
+</section>
 
-</div>
-
-
-    <!-- CIRCUIT APPLICATIONS -->
-    <section class="learn-panel" id="panel-applications" role="tabpanel" hidden>
+<!-- CIRCUIT APPLICATIONS -->
+    <section class="learn-panel" id="panel-applications" role="tabpanel" aria-labelledby="tab-applications" tabindex="0" hidden>
       <div class="learn-section-heading">
         <p class="learn-section-label">03 / CIRCUIT APPLICATIONS</p>
         <h2>Applications</h2>
