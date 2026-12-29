@@ -4,29 +4,54 @@
 // ======================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  // --------------------------------------------------
-  // CHAPTER TABS
-  // --------------------------------------------------
-  const tabs = [...document.querySelectorAll(".learn-tab")];
-  const panels = [...document.querySelectorAll(".learn-panel")];
 
+  // --------------------------------------------------
+  // CHAPTER NAVIGATION
+  // --------------------------------------------------
+
+  const tabs = document.querySelectorAll(".learn-tab");
+  const panels = document.querySelectorAll(".learn-panel");
+
+  function activateTab(tab) {
+    if (!tab) return;
+
+    const targetId = `panel-${tab.dataset.tab}`;
+    const targetPanel = document.getElementById(targetId);
+
+    if (!targetPanel) {
+      console.error("Learning panel not found:", targetId);
+      return;
+    }
+
+    tabs.forEach(button => {
+      const active = button === tab;
+
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+
+    panels.forEach(panel => {
+      const active = panel === targetPanel;
+
+      panel.classList.toggle("active", active);
+      panel.hidden = !active;
+      panel.style.display = active ? "block" : "none";
+    });
+  }
+
+  // Switch tabs when clicked.
   tabs.forEach(tab => {
     tab.addEventListener("click", () => {
-      const selectedTab = tab.dataset.tab;
-
-      tabs.forEach(button => {
-        const active = button === tab;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-selected", String(active));
-      });
-
-      panels.forEach(panel => {
-        const active = panel.id === `panel-${selectedTab}`;
-        panel.classList.toggle("active", active);
-        panel.hidden = !active;
-      });
+      activateTab(tab);
     });
   });
+
+  // Synchronise the selected tab and its panel on page load.
+  const initialTab =
+    document.querySelector(".learn-tab.active") || tabs[0];
+
+  activateTab(initialTab);
+
 
   // --------------------------------------------------
   // INTERACTIVE COLOUR CODE EXAMPLES
