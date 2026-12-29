@@ -3275,3 +3275,804 @@ footer {
   }
 }
 
+/* =====================================================
+   OHM — LEARNING PAGE
+   Append this complete section to the end of style.css
+===================================================== */
+
+body.learn-page {
+  --learn-bg: #f7f7f4;
+  --learn-text: #151923;
+  --learn-blue: #304fe8;
+  --learn-muted: #656a73;
+  --learn-line: #deded9;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--learn-bg);
+  color: var(--learn-text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.learn-page * {
+  box-sizing: border-box;
+}
+
+.learn-page .learn-header {
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 6% 42px;
+  border-bottom: 1px solid var(--learn-line);
+  text-align: left;
+}
+
+.learn-header-inner,
+.learn-page .learn-main {
+  width: 88%;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.learn-page .learn-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.learn-page .learn-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--learn-text);
+  text-decoration: none;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.learn-page .learn-brand svg {
+  display: block;
+  width: 38px;
+  fill: none;
+  stroke: var(--learn-blue);
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.learn-page .learn-brand-dot {
+  color: var(--learn-blue);
+}
+
+.learn-page .learn-back-link {
+  display: inline-block;
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.learn-page .learn-back-link:hover {
+  color: var(--learn-blue);
+  text-decoration: none;
+}
+
+.learn-page .learn-intro {
+  padding-top: 60px;
+}
+
+.learn-page .learn-eyebrow,
+.learn-page .learn-section-label {
+  margin: 0 0 12px;
+  color: var(--learn-blue);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.learn-page .learn-intro h1 {
+  margin: 0;
+  color: var(--learn-text);
+  font-size: clamp(48px, 8vw, 82px);
+  line-height: 1;
+  letter-spacing: -4px;
+  font-weight: 800;
+}
+
+.learn-page .learn-intro > p:last-child {
+  max-width: 680px;
+  margin: 20px 0 0;
+  color: var(--learn-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* MAIN CONTENT AND TABS */
+.learn-page .learn-main {
+  display: block;
+  flex: 1;
+  padding: 34px 0 80px;
+}
+
+.learn-page .learn-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 38px;
+  border-bottom: 1px solid var(--learn-line);
+}
+
+.learn-page .learn-tab {
+  min-width: 0;
+  padding: 16px 10px 15px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--learn-muted);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.learn-page .learn-tab:hover {
+  color: var(--learn-text);
+  border-color: #b7c1f7;
+}
+
+.learn-page .learn-tab.active {
+  border-bottom-color: var(--learn-blue);
+  background: transparent;
+  color: var(--learn-blue);
+}
+
+.learn-page .learn-tab:focus-visible,
+.learn-page .band-count-btn:focus-visible,
+.learn-page .demo-band:focus-visible,
+.learn-page .application-card summary:focus-visible {
+  outline: 2px solid var(--learn-blue);
+  outline-offset: 3px;
+}
+
+.learn-page .learn-panel {
+  display: none;
+}
+
+.learn-page .learn-panel.active {
+  display: block;
+  animation: learnFadeIn 0.18s ease-out;
+}
+
+.learn-page .learn-panel[hidden] {
+  display: none !important;
+}
+
+@keyframes learnFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.learn-page .learn-section-heading {
+  margin: 0 0 28px;
+  text-align: left;
+}
+
+.learn-page .learn-section-heading h2 {
+  margin: 0 0 9px;
+  color: var(--learn-text);
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.learn-page .learn-section-heading > p:last-child {
+  max-width: 700px;
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* BAND COUNT SELECTOR */
+.learn-page .band-count-buttons {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.learn-page .band-count-btn {
+  min-width: 94px;
+  padding: 11px 17px;
+  border: 1px solid var(--learn-line);
+  border-radius: 0;
+  background: #fff;
+  color: var(--learn-text);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.learn-page .band-count-btn:hover {
+  border-color: var(--learn-blue);
+}
+
+.learn-page .band-count-btn.active {
+  border-color: var(--learn-blue);
+  background: var(--learn-blue);
+  color: #fff;
+}
+
+/* INTERACTIVE RESISTOR */
+.learn-page .colour-example-card {
+  padding: 28px 22px 24px;
+  border: 1px solid var(--learn-line);
+  border-radius: 0;
+  background: #fff;
+  color: var(--learn-text);
+  text-align: center;
+}
+
+.learn-page .resistor-demo-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 850px;
+  margin: 18px auto 13px;
+}
+
+.learn-page .resistor-lead {
+  flex: 1 1 12%;
+  min-width: 18px;
+  height: 3px;
+  background: #9ca8c5;
+}
+
+.learn-page .resistor-body {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  flex: 0 1 76%;
+  width: 76%;
+  max-width: 660px;
+  min-width: 190px;
+  height: 82px;
+  padding: 0 7%;
+  gap: 0;
+  overflow: visible;
+  border: 1.5px solid var(--learn-blue);
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(48, 79, 232, 0.025), rgba(48, 79, 232, 0.008));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -2px 6px rgba(48,79,232,0.035);
+}
+
+.learn-page .resistor-body.bands-4 { padding-left: 9%; padding-right: 9%; }
+.learn-page .resistor-body.bands-5 { padding-left: 7%; padding-right: 7%; }
+.learn-page .resistor-body.bands-6 { padding-left: 5.5%; padding-right: 5.5%; }
+
+.learn-page .demo-band {
+  display: block;
+  flex: 0 0 clamp(12px, 2.2vw, 19px);
+  width: clamp(12px, 2.2vw, 19px);
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid rgba(0,0,0,0.16);
+  border-right: 1px solid rgba(255,255,255,0.55);
+  border-radius: 1px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.24), transparent 26%, transparent 74%, rgba(255,255,255,0.32)),
+    var(--band-colour);
+  box-shadow: inset 1px 0 2px rgba(0,0,0,0.10), inset -1px 0 2px rgba(255,255,255,0.18);
+  cursor: pointer;
+  transition: filter 0.12s ease, outline-color 0.12s ease;
+}
+
+.learn-page .demo-band:hover {
+  filter: brightness(1.06);
+}
+
+.learn-page .demo-band.selected-band {
+  outline: 3px solid var(--learn-blue);
+  outline-offset: 3px;
+}
+
+.learn-page .resistor-tap-hint {
+  margin: 18px 0 9px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+
+.learn-page .band-detail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 720px;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  border: 1px solid #dfe4fb;
+  border-radius: 0;
+  background: #f4f6ff;
+  color: #263d9e;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.learn-page .example-result {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e8e9ed;
+}
+
+.learn-page .example-result span {
+  color: var(--learn-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.learn-page .example-result strong {
+  color: var(--learn-text);
+  font-size: 26px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+/* GUIDE AND COLOUR REFERENCE */
+.learn-page .learn-info-section {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--learn-line);
+  border-radius: 0;
+  background: #fff;
+  color: var(--learn-text);
+}
+
+.learn-page .learn-subsection-heading h3,
+.learn-page .learn-info-section > h3 {
+  margin: 0 0 7px;
+  color: var(--learn-text);
+  font-size: 19px;
+}
+
+.learn-page .learn-subsection-heading p {
+  margin: 0 0 18px;
+  color: var(--learn-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.learn-page .band-guide-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.learn-page .guide-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #e8e9ed;
+  border-radius: 0;
+  background: #fbfbf9;
+  color: var(--learn-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.learn-page .guide-number {
+  display: inline-flex;
+  flex: 0 0 25px;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 0;
+  background: var(--learn-blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.learn-page .guide-text {
+  min-width: 0;
+}
+
+.learn-page .colour-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.learn-page .colour-reference-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 11px 4px;
+  border: 1px solid #e8e9ed;
+  border-radius: 0;
+  background: #fbfbf9;
+  color: var(--learn-text);
+  font-size: 11px;
+}
+
+.learn-page .reference-swatch {
+  display: block;
+  width: 25px;
+  height: 25px;
+  border: 1px solid rgba(0,0,0,0.18);
+  border-radius: 0;
+}
+
+.learn-page .colour-reference-item strong {
+  color: var(--learn-text);
+  font-size: 14px;
+}
+
+.learn-page .colour-extra-reference {
+  margin-top: 15px;
+  padding: 13px 15px;
+  border: 1px solid #e8e9ed;
+  border-radius: 0;
+  background: #fbfbf9;
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.learn-page .colour-extra-reference p {
+  margin: 3px 0;
+}
+
+.learn-page .colour-extra-reference strong {
+  color: var(--learn-text);
+}
+
+/* COMMON RESISTOR TYPES */
+.learn-page .resistor-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.learn-page .type-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--learn-line);
+  border-radius: 0;
+  background: #fff;
+}
+
+.learn-page .type-photo {
+  width: 100%;
+  height: 205px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--learn-line);
+  background: #eeefec;
+}
+
+.learn-page .type-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.learn-page .type-photo-fallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: #f0f1ee;
+  color: var(--learn-blue);
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: 2px;
+}
+
+.learn-page .type-photo-fallback[hidden] {
+  display: none !important;
+}
+
+.learn-page .type-photo-fallback[hidden] {
+  display: none !important;
+}
+
+.learn-page .type-card-content {
+  padding: 19px 20px 21px;
+}
+
+.learn-page .type-card-content h3 {
+  margin: 0 0 9px;
+  color: var(--learn-text);
+  font-size: 19px;
+  letter-spacing: -0.3px;
+}
+
+.learn-page .type-card-content p {
+  margin: 0 0 12px;
+  color: var(--learn-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.learn-page .type-card-content ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #414752;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.learn-page .type-card-content li + li {
+  margin-top: 3px;
+}
+
+/* CIRCUIT APPLICATIONS */
+.learn-page .application-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.learn-page .application-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--learn-line);
+  border-radius: 0;
+  background: #fff;
+}
+
+.learn-page .application-card summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 17px 18px;
+  color: var(--learn-text);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.learn-page .application-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.learn-page .application-card summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--learn-blue);
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.learn-page .application-card[open] summary {
+  border-bottom: 1px solid #e8e9ed;
+}
+
+.learn-page .application-card[open] summary::after {
+  content: "−";
+}
+
+.learn-page .application-body {
+  padding: 17px 18px 19px;
+}
+
+.learn-page .application-body > p:first-child {
+  margin: 0 0 13px;
+  color: #414752;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.learn-page .circuit-diagram {
+  display: block;
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+  margin: 12px auto 15px;
+  padding: 10px;
+  border: 1px solid #e8e9ed;
+  border-radius: 0;
+  background: #fbfbf9;
+  color: var(--learn-text);
+}
+
+.learn-page .diagram-lines {
+  fill: none;
+  stroke: var(--learn-text);
+  stroke-width: 2.2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.learn-page .diagram-labels {
+  fill: var(--learn-blue);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.learn-page .application-formula {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--learn-blue);
+  background: #f4f6ff;
+  color: #34447f;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.learn-page .application-formula strong {
+  color: #1c2f86;
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-page .application-body ul {
+  margin: 9px 0 0;
+  padding-left: 19px;
+  color: #414752;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.learn-page .application-body li + li {
+  margin-top: 3px;
+}
+
+/* FOOTER */
+.learn-page .learn-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 22px 6%;
+  border-top: 1px solid var(--learn-line);
+  background: var(--learn-bg);
+  color: #85878d;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 1.3px;
+  text-align: left;
+}
+
+.learn-page .learn-footer > span:first-child {
+  color: var(--learn-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+  .learn-page .learn-header {
+    padding: 22px 5% 32px;
+  }
+
+  .learn-header-inner,
+  .learn-page .learn-main {
+    width: 90%;
+  }
+
+  .learn-page .learn-intro {
+    padding-top: 43px;
+  }
+
+  .learn-page .learn-intro h1 {
+    font-size: clamp(46px, 12vw, 64px);
+    letter-spacing: -2.5px;
+  }
+
+  .learn-page .learn-intro > p:last-child {
+    font-size: 14px;
+  }
+
+  .learn-page .learn-main {
+    padding-top: 24px;
+  }
+
+  .learn-page .learn-tabs {
+    margin-bottom: 28px;
+  }
+
+  .learn-page .learn-tab {
+    padding: 13px 3px 12px;
+    font-size: 11px;
+  }
+
+  .learn-page .learn-section-heading {
+    margin-bottom: 21px;
+  }
+
+  .learn-page .learn-section-heading h2 {
+    font-size: 26px;
+  }
+
+  .learn-page .colour-example-card {
+    padding: 20px 12px;
+  }
+
+  .learn-page .resistor-demo-area {
+    margin-top: 23px;
+  }
+
+  .learn-page .resistor-body {
+    height: 66px;
+    min-width: 170px;
+  }
+
+  .learn-page .demo-band {
+    flex-basis: 12px;
+    width: 12px;
+  }
+
+  .learn-page .band-detail {
+    font-size: 12px;
+  }
+
+  .learn-page .learn-info-section {
+    padding: 18px 14px;
+  }
+
+  .learn-page .band-guide-list {
+    grid-template-columns: 1fr;
+  }
+
+  .learn-page .colour-reference-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .learn-page .colour-reference-item {
+    padding: 9px 2px;
+    font-size: 10px;
+  }
+
+  .learn-page .reference-swatch {
+    width: 22px;
+    height: 22px;
+  }
+
+  .learn-page .resistor-type-grid,
+  .learn-page .application-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .learn-page .type-photo {
+    height: 185px;
+  }
+
+  .learn-page .learn-footer {
+    padding: 20px 5%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-page .learn-panel.active {
+    animation: none;
+  }
+}
+
+
