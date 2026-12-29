@@ -94,72 +94,341 @@
         <p>Four resistor types you are likely to meet in beginner electronics projects.</p>
       </div>
 
-      <div class="resistor-type-grid">
-        <article class="type-card">
-          <div class="type-photo">
-            <img src="images/carbon-film-resistor.svg" alt="Carbon film resistor" loading="lazy">
-            <div class="type-photo-fallback" hidden>CF</div>
-          </div>
-          <div class="type-card-content">
-            <h3>Carbon Film</h3>
-            <p>A low-cost, general-purpose resistor used in many everyday circuits.</p>
-            <ul>
-              <li>Affordable and widely available.</li>
-              <li>Common in basic projects and non-critical circuits.</li>
-              <li>Typical tolerances include ±5% and ±10%, depending on the part.</li>
-            </ul>
-          </div>
-        </article>
 
-        <article class="type-card">
-          <div class="type-photo">
-            <img src="images/metal-film-resistor.svg" alt="Metal film resistor" loading="lazy">
-            <div class="type-photo-fallback" hidden>MF</div>
-          </div>
-          <div class="type-card-content">
-            <h3>Metal Film</h3>
-            <p>A stable resistor used when the resistance value needs to be more precise.</p>
-            <ul>
-              <li>Often available with a ±1% tolerance.</li>
-              <li>Good long-term and temperature stability.</li>
-              <li>Low noise makes it useful in signal and measurement circuits.</li>
-            </ul>
-          </div>
-        </article>
+<div class="resistor-type-grid">
 
-        <article class="type-card">
-          <div class="type-photo">
-            <img src="images/wirewound-resistor.svg" alt="Wirewound resistor" loading="lazy">
-            <div class="type-photo-fallback" hidden>WW</div>
-          </div>
-          <div class="type-card-content">
-            <h3>Wirewound</h3>
-            <p>A resistive wire wound around a core, often designed to handle higher power.</p>
-            <ul>
-              <li>Available with relatively high power ratings.</li>
-              <li>Used in power supplies, loads and current control.</li>
-              <li>Some types have noticeable inductance because of the wound wire.</li>
-            </ul>
-          </div>
-        </article>
+  <!-- CARBON FILM RESISTOR -->
+  <article class="type-card">
+    <div class="type-photo">
+      <svg class="resistor-type-svg"
+           viewBox="0 0 600 260"
+           role="img"
+           aria-labelledby="carbon-title">
 
-        <article class="type-card">
-          <div class="type-photo">
-            <img src="images/potentiometer.svg" alt="Variable resistor potentiometer" loading="lazy">
-            <div class="type-photo-fallback" hidden>VR</div>
-          </div>
-          <div class="type-card-content">
-            <h3>Potentiometer</h3>
-            <p>An adjustable resistor with a movable contact that changes the resistance ratio.</p>
-            <ul>
-              <li>Three terminals can be used as a voltage divider.</li>
-              <li>Two terminals can be used as a variable resistor.</li>
-              <li>Common in volume controls and adjustable settings.</li>
-            </ul>
-          </div>
-        </article>
-      </div>
-    </section>
+        <title id="carbon-title">Carbon film resistor</title>
+        <rect width="600" height="260" fill="white"/>
+
+        <g fill="none"
+           stroke="#2563eb"
+           stroke-width="4"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+
+          <!-- Metal leads -->
+          <path d="M30 130 H180 M420 130 H570"
+                stroke-width="5"/>
+
+          <!-- Broad cylindrical body -->
+          <path d="M205 78
+                   C190 78 180 91 180 110
+                   V150
+                   C180 169 190 182 205 182
+                   H395
+                   C410 182 420 169 420 150
+                   V110
+                   C420 91 410 78 395 78 Z"
+                fill="white"/>
+
+          <!-- Four broad colour-band positions -->
+          <path d="M235 82 V178
+                   M239 82 V178
+                   M278 82 V178
+                   M282 82 V178
+                   M321 82 V178
+                   M325 82 V178
+                   M371 82 V178
+                   M375 82 V178"
+                stroke-width="3"/>
+
+          <!-- Coating edges -->
+          <path d="M195 94 Q189 130 195 166
+                   M405 94 Q411 130 405 166"
+                stroke-width="2"/>
+
+          <!-- Surface detail -->
+          <path d="M214 91 Q300 78 386 91
+                   M214 169 Q300 182 386 169"
+                stroke-width="1.8"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="type-card-content">
+      <h3>Carbon Film</h3>
+      <ul>
+        <li>Low-cost, general-purpose</li>
+        <li>Common in basic circuits</li>
+      </ul>
+    </div>
+  </article>
+
+
+  <!-- METAL FILM RESISTOR -->
+  <article class="type-card">
+    <div class="type-photo">
+      <svg class="resistor-type-svg"
+           viewBox="0 0 600 260"
+           role="img"
+           aria-labelledby="metal-title">
+
+        <title id="metal-title">Metal film resistor</title>
+        <rect width="600" height="260" fill="white"/>
+
+        <g fill="none"
+           stroke="#2563eb"
+           stroke-width="4"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+
+          <!-- Metal leads -->
+          <path d="M30 130 H215 M385 130 H570"
+                stroke-width="5"/>
+
+          <!-- Slimmer precision body -->
+          <path d="M235 98
+                   Q220 98 220 113
+                   V147
+                   Q220 162 235 162
+                   H365
+                   Q380 162 380 147
+                   V113
+                   Q380 98 365 98 Z"
+                fill="white"/>
+
+          <!-- Five narrow precision-band positions -->
+          <path d="M250 100 V160
+                   M253 100 V160
+                   M278 100 V160
+                   M281 100 V160
+                   M306 100 V160
+                   M309 100 V160
+                   M334 100 V160
+                   M337 100 V160
+                   M359 100 V160
+                   M362 100 V160"
+                stroke-width="2.5"/>
+
+          <!-- End collars -->
+          <path d="M230 106 V154
+                   M370 106 V154"
+                stroke-width="2"/>
+
+          <!-- Precision-film cutaway detail -->
+          <path d="M385 105 L435 76"
+                stroke-width="2"/>
+
+          <circle cx="480" cy="68" r="44" fill="white"
+                  stroke-width="2.5"/>
+
+          <circle cx="480" cy="68" r="33"
+                  stroke-width="2"/>
+          <circle cx="480" cy="68" r="27"
+                  stroke-width="2"/>
+          <circle cx="480" cy="68" r="18"
+                  stroke-width="2"/>
+
+          <!-- Small precision trim detail -->
+          <path d="M496 43 L487 54"
+                stroke-width="3"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="type-card-content">
+      <h3>Metal Film</h3>
+      <ul>
+        <li>High accuracy</li>
+        <li>Good stability and low noise</li>
+      </ul>
+    </div>
+  </article>
+
+
+  <!-- WIREWOUND RESISTOR -->
+  <article class="type-card">
+    <div class="type-photo">
+      <svg class="resistor-type-svg"
+           viewBox="0 0 600 260"
+           role="img"
+           aria-labelledby="wirewound-title">
+
+        <title id="wirewound-title">Wirewound resistor</title>
+        <rect width="600" height="260" fill="white"/>
+
+        <g fill="none"
+           stroke="#2563eb"
+           stroke-width="4"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+
+          <!-- Electrical terminals -->
+          <path d="M25 135 H160 M440 135 H500"
+                stroke-width="5"/>
+
+          <!-- Ceramic resistor body -->
+          <path d="M175 85
+                   L425 85
+                   Q440 85 440 100
+                   V170
+                   Q440 185 425 185
+                   H175
+                   Q160 185 160 170
+                   V100
+                   Q160 85 175 85 Z"
+                fill="white"/>
+
+          <!-- Ceramic end details -->
+          <path d="M180 100 L195 115
+                   V155 L180 170
+                   M420 100 L405 115
+                   V155 L420 170"
+                stroke-width="2.5"/>
+
+          <path d="M195 115 H405
+                   M195 155 H405"
+                stroke-width="2"/>
+
+          <!-- Terminal connections -->
+          <path d="M160 120 H145 V150 H160
+                   M440 120 H455 V150 H440"
+                stroke-width="3"/>
+
+          <!-- Enlarged internal winding detail -->
+          <path d="M430 93 L456 70"
+                stroke-width="2"/>
+
+          <circle cx="510" cy="58" r="48"
+                  fill="white" stroke-width="2.5"/>
+
+          <!-- Ceramic core -->
+          <path d="M474 58 H546"
+                stroke-width="3"/>
+
+          <!-- Wire winding around core -->
+          <path d="M478 43
+                   C485 43 485 73 492 73
+                   C499 73 499 43 506 43
+                   C513 43 513 73 520 73
+                   C527 73 527 43 534 43"
+                stroke-width="3"/>
+
+          <path d="M478 43 V73
+                   M534 43 V73"
+                stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="type-card-content">
+      <h3>Wirewound</h3>
+      <ul>
+        <li>Handles relatively high power</li>
+        <li>Used in power applications</li>
+      </ul>
+    </div>
+  </article>
+
+
+  <!-- POTENTIOMETER -->
+  <article class="type-card">
+    <div class="type-photo">
+      <svg class="resistor-type-svg"
+           viewBox="0 0 600 260"
+           role="img"
+           aria-labelledby="pot-title">
+
+        <title id="pot-title">Rotary potentiometer</title>
+        <rect width="600" height="260" fill="white"/>
+
+        <g fill="white"
+           stroke="#2563eb"
+           stroke-width="3.5"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+
+          <!-- Three electrical terminals -->
+          <path d="M240 218 L232 250 H253 L265 218"/>
+          <path d="M289 220 V250 H311 V220"/>
+          <path d="M335 218 L347 250 H368 L360 218"/>
+
+          <!-- Terminal holes -->
+          <circle cx="243" cy="243" r="3" stroke-width="2"/>
+          <circle cx="300" cy="242" r="3" stroke-width="2"/>
+          <circle cx="357" cy="243" r="3" stroke-width="2"/>
+
+          <!-- Main circular metal housing -->
+          <path d="M185 165
+                   C185 135 236 118 300 118
+                   C364 118 415 135 415 165
+                   V195
+                   C415 218 364 235 300 235
+                   C236 235 185 218 185 195 Z"/>
+
+          <path d="M185 165
+                   C185 188 236 205 300 205
+                   C364 205 415 188 415 165"/>
+
+          <path d="M201 199
+                   C224 215 263 224 300 224
+                   C337 224 376 215 399 199"
+                stroke-width="2"/>
+
+          <!-- Upper adjustment plate -->
+          <path d="M230 130
+                   C230 113 261 101 300 101
+                   C339 101 370 113 370 130
+                   V145
+                   C370 162 339 174 300 174
+                   C261 174 230 162 230 145 Z"/>
+
+          <path d="M230 130
+                   C230 147 261 159 300 159
+                   C339 159 370 147 370 130"
+                stroke-width="2"/>
+
+          <!-- Hexagonal mounting nut -->
+          <path d="M260 105
+                   L273 91 H327 L340 105
+                   L327 119 H273 Z"/>
+
+          <!-- Threaded mounting bushing -->
+          <path d="M275 62 H325 L333 94 H267 Z"/>
+          <path d="M270 72 H330
+                   M268 81 H332
+                   M266 90 H334"
+                stroke-width="2"/>
+
+          <!-- Rotary shaft -->
+          <path d="M280 25
+                   Q280 19 287 19
+                   H313
+                   Q320 19 320 25
+                   V64 H280 Z"/>
+
+          <!-- Knurled shaft detail -->
+          <path d="M290 23 V60
+                   M299 21 V62
+                   M310 23 V60"
+                stroke-width="2"/>
+
+          <!-- Split shaft opening -->
+          <path d="M290 19 H310"
+                stroke-width="2"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="type-card-content">
+      <h3>Potentiometer</h3>
+      <ul>
+        <li>Adjustable resistance</li>
+        <li>Used for volume and control settings</li>
+      </ul>
+    </div>
+  </article>
+
+</div>
+
 
     <!-- CIRCUIT APPLICATIONS -->
     <section class="learn-panel" id="panel-applications" role="tabpanel" hidden>
