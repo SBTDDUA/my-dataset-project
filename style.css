@@ -4142,3 +4142,16 @@ body.learn-page {
   line-height: 1.6;
   background: transparent;
 }
+
+/* INLINE BLUEPRINT ILLUSTRATIONS */
+
+.type-photo {
+  background: #ffffff;
+}
+
+.type-photo .resistor-type-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+}
