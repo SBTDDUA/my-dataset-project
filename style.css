@@ -4174,3 +4174,17 @@ body.learn-page {
     height: 130px;
   }
 }
+
+/* RESISTOR TYPE DESCRIPTIONS */
+
+.type-card-content p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.type-card-content ul {
+  margin-top: 0;
+}
