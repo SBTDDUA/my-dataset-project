@@ -4155,3 +4155,22 @@ body.learn-page {
   height: 100%;
   background: #ffffff;
 }
+
+/* RESISTOR TYPE IMAGE FRAMES */
+
+.learn-page .type-photo {
+  height: 145px;
+  background: #ffffff;
+}
+
+.learn-page .type-photo .resistor-type-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 600px) {
+  .learn-page .type-photo {
+    height: 130px;
+  }
+}
