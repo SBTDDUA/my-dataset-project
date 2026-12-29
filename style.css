@@ -1,1382 +1,63 @@
+/* =========================================================
+   OHM. — GLOBAL RESET AND BASE
+   ========================================================= */
+
 :root {
-  --bg: #0f0f10;
-  --fg: #f4f4f5;
-  --accent: #5b8cff;
-  --muted: #9a9aa2;
+  color-scheme: light;
+  --ohm-background: #f7f7f4;
+  --ohm-text: #151923;
+  --ohm-blue: #304fe8;
+  --ohm-muted: #656a73;
+  --ohm-line: #deded9;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
+html {
+  min-height: 100%;
+}
+
 body {
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--bg);
-  color: var(--fg);
-  display: flex;
-  flex-direction: column;
   min-height: 100vh;
-}
-
-header {
-  padding: 2rem 1.5rem 1rem;
-  text-align: center;
-}
-
-header h1 {
-  margin: 0 0 0.25rem;
-  font-size: 1.75rem;
-}
-
-header p {
-  color: var(--muted);
   margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-}
-
-#input-section {
-  position: relative;
-}
-
-video, canvas {
-  max-width: 100%;
-  border-radius: 12px;
-}
-
-#result-section {
-  min-height: 2rem;
-  font-size: 1.1rem;
-  text-align: center;
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 button {
-  background: var(--accent);
-  color: white;
-  border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-size: 1rem;
   cursor: pointer;
 }
 
-button:hover {
-  opacity: 0.9;
-}
-
-footer {
-  text-align: center;
-  padding: 1rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-
-/* =====================================================
-   RESISTOR LAB — HOME PAGE
-   ===================================================== */
-
-.home-page {
-  background:
-    radial-gradient(ellipse at top, #1d3152 0%, transparent 65%),
-    #0f172a;
-  color: #f8fafc;
-  min-height: 100vh;
-}
-
-.home-page .home-hero {
-  padding: 75px 24px 45px;
-  text-align: center;
-}
-
-.home-page .hero-inner {
-  max-width: 850px;
-  margin: 0 auto;
-}
-
-.home-page .eyebrow,
-.home-page .section-eyebrow,
-.placeholder-page .eyebrow {
-  color: #60a5fa;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  margin-bottom: 14px;
-}
-
-.home-page .home-hero h1 {
-  font-size: clamp(32px, 6vw, 56px);
-  letter-spacing: -1.5px;
-  margin: 0 0 15px;
-  line-height: 1.1;
-}
-
-.home-page .hero-subtitle {
-  color: #cbd5e1;
-  font-size: 17px;
-  line-height: 1.6;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.home-page .home-main {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 25px 24px 60px;
-  display: block;
-}
-
-.home-page .welcome-section {
-  text-align: center;
-  margin-bottom: 32px;
-}
-
-.home-page .welcome-section h2 {
-  font-size: 27px;
-  margin: 0 0 10px;
-}
-
-.home-page .welcome-section > p:last-child {
-  color: #94a3b8;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.home-page .menu-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.home-page .menu-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 310px;
-  padding: 24px;
-  border-radius: 17px;
-  border: 1px solid #334155;
-  background: #1e293b;
-  color: #f8fafc;
-  text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease;
-}
-
-.home-page .menu-card:hover {
-  transform: translateY(-5px);
-  border-color: #60a5fa;
-  background: #26364c;
-}
-
-.home-page .menu-card:focus-visible {
-  outline: 3px solid #60a5fa;
-  outline-offset: 4px;
-}
-
-.home-page .menu-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 30px;
-}
-
-.home-page .menu-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 55px;
-  height: 55px;
-  border-radius: 13px;
-  background: #334155;
-  font-size: 27px;
-}
-
-.home-page .card-number {
-  color: #64748b;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.home-page .card-category {
-  color: #60a5fa;
-  font-weight: 800;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  margin: 0 0 9px;
-}
-
-.home-page .menu-card h3 {
-  font-size: 21px;
-  line-height: 1.3;
-  margin: 0 0 12px;
-}
-
-.home-page .menu-card-content > p:last-child {
-  color: #cbd5e1;
-  font-size: 13px;
-  line-height: 1.7;
-  margin: 0;
-}
-
-.home-page .menu-card-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: 25px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #93c5fd;
-}
-
-.home-page .menu-card-link span {
-  font-size: 20px;
-}
-
-.home-page .home-note {
-  text-align: center;
-  color: #64748b;
-  font-size: 12px;
-  margin-top: 32px;
-}
-
-.home-page .home-footer {
-  text-align: center;
-  padding: 25px 15px;
-  border-top: 1px solid #1e293b;
-  color: #64748b;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-}
-
-/* =====================================================
-   SUBPAGES
-   ===================================================== */
-
-.scanner-page .scanner-header,
-.placeholder-page .subpage-header {
-  padding: 25px 20px;
-  text-align: center;
-  max-width: 850px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-.scanner-page .back-link,
-.placeholder-page .back-link {
-  display: block;
-  text-align: left;
-  text-decoration: none;
-  color: #60a5fa;
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 30px;
-}
-
-.scanner-page .back-link:hover,
-.placeholder-page .back-link:hover {
-  text-decoration: underline;
-}
-
-.scanner-page .scanner-header h1,
-.placeholder-page .subpage-header h1 {
-  margin-bottom: 10px;
-}
-
-.scanner-page .scanner-header p,
-.placeholder-page .subpage-header > p:last-child {
-  color: var(--muted);
-}
-
-.scanner-page #input-section {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
-
-.scanner-page #result-section {
-  width: 100%;
-  max-width: 520px;
-}
-
-.scanner-page #start-btn {
-  margin-top: 10px;
-}
-
-.scanner-page main {
-  width: 100%;
-  padding: 20px;
-}
-
-/* =====================================================
-   PLACEHOLDER PAGES
-   ===================================================== */
-
-.placeholder-page {
-  background:
-    radial-gradient(ellipse at top, #1d3152 0%, transparent 65%),
-    #0f172a;
-  color: #f8fafc;
-}
-
-.placeholder-page .placeholder-main {
-  flex: 1;
-  width: 100%;
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 30px 20px;
-}
-
-.placeholder-page .placeholder-panel {
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 18px;
-  padding: 40px 25px;
-  text-align: center;
-}
-
-.placeholder-page .placeholder-icon {
-  font-size: 45px;
-}
-
-.placeholder-page .placeholder-panel h2 {
-  font-size: 26px;
-  margin: 12px 0;
-}
-
-.placeholder-page .placeholder-panel > p:not(.section-eyebrow) {
-  color: #cbd5e1;
-  line-height: 1.7;
-  font-size: 14px;
-}
-
-.placeholder-page .return-link {
-  display: inline-block;
-  margin-top: 22px;
-  padding: 12px 20px;
-  border-radius: 8px;
-  background: #2563eb;
-  color: white;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-/* MOBILE LAYOUT */
-
-@media (max-width: 850px) {
-  .home-page .menu-grid {
-    grid-template-columns: 1fr;
-    max-width: 560px;
-    margin: 0 auto;
-  }
-
-  .home-page .menu-card {
-    min-height: 260px;
-  }
-
-  .home-page .home-hero {
-    padding-top: 55px;
-  }
-}
-
-@media (max-width: 480px) {
-  .home-page .home-hero h1 {
-    font-size: 34px;
-  }
-
-  .home-page .hero-subtitle {
-    font-size: 15px;
-  }
-
-  .home-page .home-main {
-    padding-left: 17px;
-    padding-right: 17px;
-  }
-
-  .home-page .menu-card {
-    padding: 21px;
-  }
-}
-
-
-/* =====================================================
-   RESISTOR LAB — PRACTICE QUIZ
-   ===================================================== */
-
-.practice-page {
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at top, #1d3152 0%, transparent 65%),
-    #0f172a;
-  color: #f8fafc;
-  display: flex;
-  flex-direction: column;
-}
-
-.practice-header {
-  width: 100%;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 28px 22px 35px;
-  text-align: center;
-}
-
-.practice-back-link {
-  display: block;
-  text-align: left;
-  text-decoration: none;
-  color: #93c5fd;
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 32px;
-}
-
-.practice-back-link:hover {
-  text-decoration: underline;
-}
-
-.practice-eyebrow {
-  color: #60a5fa;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  margin-bottom: 12px;
-}
-
-.practice-header h1 {
-  font-size: clamp(30px, 5vw, 44px);
-  margin: 0 0 12px;
-  letter-spacing: -0.8px;
-}
-
-.practice-header > p:last-child {
-  color: #cbd5e1;
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.practice-main {
-  width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 0 20px 50px;
-}
-
-.quiz-card {
-  background: #ffffff;
-  color: #172033;
-  padding: 28px;
-  border-radius: 18px;
-  box-shadow: 0 15px 40px rgba(0,0,0,0.18);
-}
-
-.quiz-topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #e2e8f0;
-  color: #64748b;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-.quiz-question-area {
-  text-align: center;
-  padding: 25px 5px 15px;
-}
-
-.quiz-question-area h2 {
-  font-size: clamp(20px, 4vw, 26px);
-  line-height: 1.4;
-  margin: 0 0 10px;
-  color: #172033;
-}
-
-.quiz-question-area p {
-  color: #64748b;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.quiz-wheel-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
-  margin: 20px auto;
-}
-
-.quiz-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.quiz-actions button {
-  flex: 1;
-  min-width: 130px;
-  padding: 14px 18px;
-  border: none;
-  border-radius: 9px;
-  background: #2563eb;
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.quiz-actions button:hover:not(:disabled) {
-  background: #1d4ed8;
-}
-
-.quiz-actions button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.quiz-actions #next-question-btn {
-  background: #475569;
-}
-
-.quiz-actions #next-question-btn:hover {
-  background: #334155;
-}
-
-.quiz-actions button[hidden] {
-  display: none;
-}
-
-.quiz-feedback {
-  display: none;
-  padding: 13px;
-  margin-top: 18px;
-  border-radius: 9px;
-  font-size: 14px;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.quiz-feedback:not(:empty) {
-  display: block;
-}
-
-.quiz-feedback.success {
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
-}
-
-.quiz-feedback.partial {
-  background: #fff7ed;
-  color: #9a3412;
-  border: 1px solid #fed7aa;
-}
-
-.quiz-feedback.neutral {
-  background: #eff6ff;
-  color: #1e40af;
-  border: 1px solid #bfdbfe;
-}
-
-.quiz-information {
-  margin-top: 25px;
-  padding: 22px;
-  border: 1px solid #334155;
-  border-radius: 13px;
-  background: rgba(30, 41, 59, 0.8);
-}
-
-.quiz-information h3 {
-  margin: 0 0 10px;
-  font-size: 17px;
-}
-
-.quiz-information p {
-  color: #cbd5e1;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.practice-footer {
-  margin-top: auto;
-  text-align: center;
-  padding: 24px 15px;
-  border-top: 1px solid #1e293b;
-  color: #64748b;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-}
-
-/* MOBILE QUIZ */
-
-@media (max-width: 520px) {
-
-  .practice-header {
-    padding: 22px 16px 27px;
-  }
-
-  .practice-header h1 {
-    font-size: 30px;
-  }
-
-  .practice-main {
-    padding: 0 12px 35px;
-  }
-
-  .quiz-card {
-    padding: 16px 11px;
-    border-radius: 13px;
-  }
-
-  .quiz-wheel-grid {
-    gap: 5px;
-  }
-
-  .quiz-question-area {
-    padding-top: 20px;
-  }
-
-  .quiz-topline {
-    font-size: 9px;
-  }
-
-  .quiz-actions {
-    flex-direction: column;
-  }
-
-  .quiz-actions button {
-    width: 100%;
-  }
-
-  .quiz-information {
-    padding: 17px;
-  }
-
-}
-
-
-/* =====================================================
-   RESISTOR LAB — LEARNING PAGE
-   ===================================================== */
-
-.learn-page {
-  background: #0f172a;
-  color: #f8fafc;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.learn-header {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 28px 22px 35px;
-  text-align: center;
-}
-
-.learn-back-link {
-  display: block;
-  text-align: left;
-  text-decoration: none;
-  color: #93c5fd;
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 32px;
-}
-
-.learn-back-link:hover {
-  text-decoration: underline;
-}
-
-.learn-eyebrow,
-.learn-section-label {
-  color: #60a5fa;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-.learn-header h1 {
-  font-size: clamp(30px, 5vw, 45px);
-  letter-spacing: -1px;
-  margin: 10px 0;
-}
-
-.learn-header > p:last-child {
-  color: #cbd5e1;
-  font-size: 15px;
-}
-
-/* MAIN CONTENT */
-
-.learn-main {
-  width: 100%;
-  max-width: 950px;
-  margin: 0 auto;
-  padding: 0 20px 50px;
-  flex: 1;
-}
-
-/* CHAPTER TABS */
-
-.learn-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  margin-bottom: 22px;
-}
-
-.learn-tab {
-  padding: 14px 8px;
-  border-radius: 10px;
-  border: 1px solid #334155;
-  background: #1e293b;
-  color: #cbd5e1;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.learn-tab:hover {
-  border-color: #60a5fa;
-}
-
-.learn-tab.active {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: white;
-}
-
-.learn-tab:focus-visible,
-.band-count-btn:focus-visible {
-  outline: 3px solid #93c5fd;
-  outline-offset: 3px;
-}
-
-/* PANELS */
-
-.learn-panel {
-  display: none;
-  animation: learnFadeIn 0.2s ease;
-}
-
-.learn-panel.active {
-  display: block;
-}
-
-.learn-panel[hidden] {
+[hidden] {
   display: none !important;
 }
 
-@keyframes learnFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.learn-section-heading {
-  text-align: center;
-  margin: 25px 0;
-}
-
-.learn-section-heading h2 {
-  font-size: 27px;
-  margin: 8px 0;
-}
-
-.learn-section-heading > p:last-child {
-  color: #94a3b8;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.learn-section-label {
-  margin-bottom: 8px;
-}
-
-/* COLOUR CODE EXPLORER */
-
-.band-count-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 9px;
-  margin: 25px 0 18px;
-}
-
-.band-count-btn {
-  padding: 11px 22px;
-  border-radius: 8px;
-  border: 1px solid #475569;
-  background: #1e293b;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.band-count-btn.active {
-  background: #2563eb;
-  border-color: #2563eb;
-}
-
-.colour-example-card {
-  background: white;
-  color: #172033;
-  padding: 25px 18px;
-  border-radius: 16px;
-  text-align: center;
-}
-
-.resistor-demo-area {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 570px;
-  margin: 25px auto 15px;
-}
-
-.resistor-lead {
-  height: 5px;
-  width: 17%;
-  background: #9ca3af;
-  flex-shrink: 1;
-}
-
-.resistor-body {
-  width: 66%;
-  max-width: 360px;
-  min-width: 140px;
-  height: 67px;
-  border-radius: 28px;
-  background: linear-gradient(
-    180deg,
-    #eed6ae,
-    #c5a77e,
-    #ddc19a
-  );
-  border: 1px solid #b79b76;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  box-shadow: inset 0 3px 5px rgba(255,255,255,0.5);
-}
-
-.demo-band {
-  height: 76%;
-  width: clamp(10px, 2.6vw, 17px);
-  min-width: 8px;
-  padding: 0;
-  border: 1px solid rgba(0,0,0,0.15);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: transform 0.15s, outline 0.15s;
-}
-
-.demo-band:hover {
-  transform: scaleY(1.08);
-}
-
-.demo-band.selected-band {
-  outline: 3px solid #2563eb;
-  outline-offset: 3px;
-}
-
-.resistor-tap-hint {
-  font-size: 12px;
-  color: #64748b;
-  margin: 12px 0;
-}
-
-.band-detail {
-  padding: 13px;
-  margin: 15px auto;
-  max-width: 550px;
-  min-height: 48px;
-  background: #eff6ff;
-  color: #1e40af;
-  border-radius: 9px;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.example-result {
-  border-top: 1px solid #e5e7eb;
-  padding-top: 16px;
-  margin-top: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.example-result span {
-  color: #64748b;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-.example-result strong {
-  color: #166534;
-  font-size: 24px;
-}
-
-/* SHORT COLOUR CODE GUIDE */
-
-.band-guide,
-.colour-reference {
-  margin-top: 24px;
-  padding: 22px;
-  border-radius: 14px;
-  background: #1e293b;
-  border: 1px solid #334155;
-}
-
-.band-guide h3,
-.colour-reference h3 {
-  font-size: 17px;
-  margin: 0 0 16px;
-}
-
-#band-guide-content {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-
-.guide-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px;
-  background: #29394e;
-  border-radius: 8px;
-  color: #e2e8f0;
-  font-size: 12px;
-}
-
-.guide-number {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #2563eb;
-  color: white;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.colour-reference-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.colour-reference-item {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 10px 3px;
-  background: #29394e;
-  border-radius: 8px;
-  font-size: 11px;
-  color: #cbd5e1;
-}
-
-.reference-swatch {
-  width: 25px;
-  height: 25px;
-  border-radius: 5px;
-  border: 1px solid rgba(255,255,255,0.2);
-}
-
-.colour-reference-item strong {
-  color: white;
-  font-size: 14px;
-}
-
-/* RESISTOR TYPES */
-
-.resistor-type-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.type-card {
-  overflow: hidden;
-  border-radius: 14px;
-  background: #1e293b;
-  border: 1px solid #334155;
-}
-
-.type-photo {
-  width: 100%;
-  height: 190px;
-  overflow: hidden;
-  background: #29394e;
-}
-
-.type-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.type-photo-fallback {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  font-size: 48px;
-  color: #93c5fd;
-  background: linear-gradient(135deg, #29394e, #172033);
-}
-
-.type-card-content {
-  padding: 16px 18px 19px;
-}
-
-.type-card-content h3 {
-  font-size: 18px;
-  margin: 0 0 11px;
-}
-
-.type-card-content ul {
-  padding-left: 18px;
-  margin: 0;
-  color: #cbd5e1;
-  font-size: 13px;
-  line-height: 1.9;
-}
-
-/* CIRCUIT APPLICATIONS */
-
-.application-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px;
-}
-
-.application-card {
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 13px;
-  overflow: hidden;
-}
-
-.application-card summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 17px;
-  font-weight: 700;
-  font-size: 14px;
-  color: #f8fafc;
-  cursor: pointer;
-  list-style: none;
-}
-
-.application-card summary::-webkit-details-marker {
-  display: none;
-}
-
-.application-card summary::after {
-  content: "+";
-  margin-left: auto;
-  font-size: 19px;
-  color: #93c5fd;
-}
-
-.application-card[open] summary::after {
-  content: "−";
-}
-
-.application-icon {
-  font-size: 22px;
-}
-
-.circuit-diagram {
-  display: block;
-  width: calc(100% - 30px);
-  max-width: 350px;
-  height: auto;
-  margin: 10px auto;
-  padding: 10px;
-  background: #f8fafc;
-  color: #172033;
-  border-radius: 9px;
-}
-
-.application-card ul {
-  padding: 0 25px 14px 35px;
-  margin: 8px 0;
-  color: #cbd5e1;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-/* FOOTER */
-
-.learn-footer {
-  text-align: center;
-  padding: 24px 15px;
-  border-top: 1px solid #1e293b;
-  color: #64748b;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-
-  .learn-header {
-    padding: 22px 16px 28px;
-  }
-
-  .learn-header h1 {
-    font-size: 31px;
-  }
-
-  .learn-main {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  .learn-tab {
-    padding: 12px 4px;
-    font-size: 11px;
-  }
-
-  .learn-section-heading h2 {
-    font-size: 24px;
-  }
-
-  .colour-example-card {
-    padding: 18px 10px;
-  }
-
-  .resistor-body {
-    gap: 5px;
-    height: 58px;
-  }
-
-  .band-count-btn {
-    padding: 10px 14px;
-    font-size: 12px;
-  }
-
-  #band-guide-content {
-    grid-template-columns: 1fr;
-  }
-
-  .resistor-type-grid,
-  .application-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .type-photo {
-    height: 170px;
-  }
-
-  .colour-reference-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
-  }
-
-  .colour-reference-item {
-    font-size: 10px;
-  }
-
-}
-
-.colour-extra-reference {
-  margin-top: 14px;
-  padding: 14px;
-  background: #29394e;
-  border-radius: 9px;
-  color: #cbd5e1;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.colour-extra-reference p {
-  margin: 4px 0;
-}
-
-.type-photo-fallback[hidden] {
-  display: none !important;
-}
-
-/* NEW MINIMAL HOME DESIGN */
-
-.home-page {
-  --home-bg: #f7f7f4;
-  --home-text: #151923;
-  --home-blue: #304fe8;
-
-  background: var(--home-bg);
-  color: var(--home-text);
-  font-family: Arial, Helvetica, sans-serif;
-  min-height: 100vh;
-}
-
-.home-page .home-header {
-  padding: 28px 6%;
-  border-bottom: 1px solid #deded9;
-  text-align: left;
-}
-
-.home-page .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--home-text);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.home-page .brand svg {
-  width: 38px;
-  fill: none;
-  stroke: var(--home-blue);
-  stroke-width: 2.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-
-.home-page .home-main {
-  display: block;
-  width: 88%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 90px 0 100px;
-}
-
-.home-page .home-hero {
-  text-align: left;
-  padding: 0 0 65px;
-}
-
-.home-page .home-hero h1 {
-  margin: 0;
-  font-size: clamp(58px, 10vw, 112px);
-  line-height: 0.98;
-  letter-spacing: -7px;
-  font-weight: 800;
-  color: var(--home-text);
-}
-
-.home-page .home-hero h1 span {
-  color: var(--home-blue);
-}
-
-.home-page .home-navigation {
-  display: block;
-  border-top: 1px solid #deded9;
-}
-
-.home-page .home-link {
-  display: grid;
-  grid-template-columns: 65px 1fr 30px;
-  align-items: center;
-  gap: 20px;
-  padding: 27px 5px;
-  border-bottom: 1px solid #deded9;
-  color: var(--home-text);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.home-page .home-link:hover {
-  color: var(--home-blue);
-}
-
-.home-page .home-number {
-  color: #85878d;
-  font-size: 13px;
-}
-
-.home-page .home-link-title {
-  font-size: clamp(20px, 3vw, 28px);
-  font-weight: 650;
-  letter-spacing: -0.7px;
-}
-
-.home-page .home-arrow {
-  color: var(--home-blue);
-  font-size: 24px;
-  text-align: right;
-}
-
-.home-page .home-footer {
-  border-top: 1px solid #deded9;
-  padding: 24px 6%;
-  text-align: left;
-  color: #85878d;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-}
-
-@media (max-width: 600px) {
-  .home-page .home-main {
-    padding-top: 65px;
-  }
-
-  .home-page .home-hero h1 {
-    letter-spacing: -3px;
-  }
-
-  .home-page .home-link {
-    grid-template-columns: 35px 1fr 20px;
-    gap: 10px;
-  }
-}
+/* =========================================================
+   1. HOMEPAGE
+   ========================================================= */
 
 /* OHM — HOMEPAGE DESIGN */
 
 .home-page {
-  --home-bg: #f7f7f4;
-  --home-text: #151923;
-  --home-blue: #304fe8;
+  --home-bg: var(--ohm-background);
+  --home-text: var(--ohm-text);
+  --home-blue: var(--ohm-blue);
 
   background: var(--home-bg);
   color: var(--home-text);
   font-family: Arial, Helvetica, sans-serif;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   margin: 0;
 }
@@ -1423,7 +104,7 @@ footer {
 .home-page .home-description {
   max-width: 620px;
   margin: 28px 0 0 3px;
-  color: #656a73;
+  color: var(--ohm-muted);
   font-size: 15px;
   line-height: 1.7;
   font-weight: 400;
@@ -1435,6 +116,7 @@ footer {
   width: 88%;
   max-width: 1100px;
   margin: 0 auto;
+  flex: 1;
   padding: 35px 0 90px;
 }
 
@@ -1516,382 +198,16 @@ footer {
   }
 }
 
-
-/* =========================================
-   OHM — RESISTOR SCANNER
-========================================= */
+/* =========================================================
+   2. RESISTOR SCANNER
+   ========================================================= */
 
 .scanner-page {
-  --scanner-bg: #f7f7f4;
-  --scanner-text: #151923;
-  --scanner-blue: #304fe8;
-  --scanner-line: #deded9;
-
-  display: block;
-  min-height: 100vh;
-  margin: 0;
-  background: var(--scanner-bg);
-  color: var(--scanner-text);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-/* HEADER */
-
-.scanner-page .scanner-header {
-  width: 88%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 28px 0 30px;
-  border-bottom: 1px solid var(--scanner-line);
-  text-align: left;
-}
-
-.scanner-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.scanner-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--scanner-text);
-  text-decoration: none;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -1.5px;
-}
-
-.scanner-brand svg {
-  width: 38px;
-  fill: none;
-  stroke: var(--scanner-blue);
-  stroke-width: 2.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-
-.scanner-brand-dot {
-  color: var(--scanner-blue);
-}
-
-.scanner-back {
-  color: #656a73;
-  text-decoration: none;
-  font-size: 13px;
-}
-
-.scanner-back:hover {
-  color: var(--scanner-blue);
-}
-
-.scanner-page .scanner-header h1 {
-  margin: 42px 0 0;
-  font-size: clamp(29px, 4vw, 40px);
-  font-weight: 700;
-  letter-spacing: -1.5px;
-  color: var(--scanner-text);
-}
-
-/* MAIN LAYOUT */
-
-.scanner-page .scanner-main {
-  display: block;
-  width: 88%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 42px 0 80px;
-}
-
-.scanner-page #input-section {
-  position: relative;
-  display: block;
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
-
-.scanner-page .scanner-camera-frame {
-  position: relative;
-  width: 100%;
-  max-width: 500px;
-  margin: 0 auto;
-  overflow: hidden;
-  background: #151923;
-  border: 1px solid var(--scanner-line);
-  border-radius: 0 !important;
-}
-
-.scanner-page #webcam {
-  border-radius: 0 !important;
-}
-
-/* CAMERA GUIDANCE */
-
-.scanner-page .scanner-camera-hint {
-  position: absolute;
-  top: 13px;
-  left: 12px;
-  right: 12px;
-  z-index: 6;
-
-  padding: 9px 10px;
-
-  color: rgba(255,255,255,0.88);
-  background: rgba(21,25,35,0.35);
-
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
-  pointer-events: none;
-}
-
-/* ZOOM OVERLAY */
-
-.scanner-page .scanner-zoom {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 8;
-
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 7px 12px;
-
-  width: 155px;
-  padding: 10px 12px;
-
-  background: rgba(247,247,244,0.95);
-  border: 1px solid rgba(21,25,35,0.18);
-}
-
-.scanner-zoom-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--scanner-text);
-}
-
-.scanner-page .scanner-zoom-value {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--scanner-blue);
-  text-align: right;
-}
-
-.scanner-page .scanner-zoom-slider {
-  grid-column: 1 / -1;
-  width: 100%;
-  margin: 3px 0;
-  accent-color: var(--scanner-blue);
-  cursor: pointer;
-}
-
-.scanner-page .scanner-zoom-status {
-  grid-column: 1 / -1;
-  font-size: 10px;
-  line-height: 1.4;
-  color: #777;
-}
-
-.scanner-page .scanner-zoom-status:empty {
-  display: none;
-}
-
-/* PHOTO SHUTTER */
-
-.scanner-page #capture-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-
-  width: 100%;
-  max-width: 500px;
-  margin: 24px auto 0;
-}
-
-.scanner-page button {
-  font-family: Arial, Helvetica, sans-serif;
-  border-radius: 0 !important;
-}
-
-.scanner-page #capture-btn.scanner-shutter {
-  position: relative;
-
-  width: 72px !important;
-  height: 72px !important;
-  min-width: 72px !important;
-  padding: 0 !important;
-  flex: 0 0 72px !important;
-
-  border: 5px solid white !important;
-  border-radius: 50% !important;
-  background: var(--scanner-blue) !important;
-  box-shadow: 0 0 0 1px var(--scanner-text);
-
-  color: transparent !important;
-  cursor: pointer;
-}
-
-.scanner-page #capture-btn.scanner-shutter::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-
-  width: 22px;
-  height: 22px;
-
-  transform: translate(-50%, -50%);
-  border: 2px solid white;
-  border-radius: 50%;
-}
-
-.scanner-page #capture-btn.scanner-shutter:disabled {
-  opacity: 0.45;
-  cursor: wait;
-}
-
-.scanner-page .scanner-shutter-label {
-  color: var(--scanner-text);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.scanner-page #retake-btn {
-  padding: 12px 20px !important;
-  border: 1px solid var(--scanner-text) !important;
-  background: transparent !important;
-  color: var(--scanner-text) !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  cursor: pointer;
-}
-
-.scanner-page #retake-btn:hover {
-  background: #e9e9e4 !important;
-}
-
-/* STATUS AND RESULT */
-
-.scanner-page #capture-status {
-  width: 100%;
-  max-width: 500px;
-  margin: 16px auto !important;
-  color: #656a73 !important;
-  font-size: 13px !important;
-  line-height: 1.6 !important;
-  text-align: center;
-}
-
-.scanner-page #captured-preview {
-  width: 100%;
-  max-width: 500px;
-  height: auto;
-  margin: 0 auto;
-  border-radius: 0 !important;
-}
-
-.scanner-page #result-section {
-  width: 100%;
-  max-width: 520px;
-  margin: 35px auto 0;
-  color: var(--scanner-text);
-}
-
-.scanner-page #label-container {
-  width: 100%;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.scanner-page #output-canvas {
-  display: none;
-}
-
-/* RETRY BUTTON — only shown after an error */
-
-.scanner-page #start-btn:not([hidden]) {
-  display: block;
-  margin: 20px auto;
-  padding: 12px 22px;
-  border: 1px solid var(--scanner-blue);
-  background: var(--scanner-blue);
-  color: white;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-/* HIDDEN ELEMENTS */
-
-.scanner-page #start-btn[hidden],
-.scanner-page #camera-controls[hidden],
-.scanner-page #capture-controls[hidden] {
-  display: none !important;
-}
-
-/* REMOVE UNNECESSARY ROUNDING */
-
-.scanner-page #result-section * {
-  border-radius: 0 !important;
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-
-  .scanner-page .scanner-header,
-  .scanner-page .scanner-main {
-    width: 90%;
-  }
-
-  .scanner-page .scanner-header {
-    padding-top: 22px;
-  }
-
-  .scanner-page .scanner-header h1 {
-    margin-top: 32px;
-    font-size: 30px;
-  }
-
-  .scanner-page .scanner-main {
-    padding-top: 28px;
-  }
-
-  .scanner-page .scanner-zoom {
-    right: 8px;
-    bottom: 8px;
-    width: 140px;
-    padding: 8px 10px;
-  }
-
-  .scanner-page .scanner-camera-hint {
-    top: 9px;
-    left: 8px;
-    right: 8px;
-    font-size: 10px;
-  }
-
-}
-
-.scanner-page #start-btn[hidden] {
-  display: none !important;
-}
-
-/* =====================================================
-   OHM — RESISTOR SCANNER
-   Add this entire section to the BOTTOM of style.css.
-   Do not replace the rest of the site's stylesheet.
-===================================================== */
-
-.scanner-page {
-  --scanner-bg: #f7f7f4;
-  --scanner-text: #151923;
-  --scanner-blue: #304fe8;
+  --scanner-bg: var(--ohm-background);
+  --scanner-text: var(--ohm-text);
+  --scanner-blue: var(--ohm-blue);
   --scanner-muted: #737782;
-  --scanner-line: #deded9;
+  --scanner-line: var(--ohm-line);
   display: block;
   min-height: 100vh;
   margin: 0;
@@ -2474,10 +790,7 @@ footer {
     height: 24px;
   }
 }
-/* =====================================================
-   OHM — CAMERA CONTROL SPACING + COLOUR WHEEL REFINEMENT
-   Add this block at the VERY BOTTOM of style.css.
-===================================================== */
+/* Camera control spacing and calibrated colour-wheel geometry. */
 
 /* Keep zoom and shutter in a dedicated vertical stack. */
 .scanner-page .scanner-camera-actions {
@@ -2681,18 +994,16 @@ footer {
   box-sizing: border-box !important;
 }
 
-/* =====================================================
-   OHM — QUIZ PAGE
-   Matches the clean homepage and scanner styling.
-   All selectors are scoped to .practice-page.
-===================================================== */
+/* =========================================================
+   3. QUIZ
+   ========================================================= */
 
 .practice-page {
-  --quiz-bg: #f7f7f4;
-  --quiz-text: #151923;
-  --quiz-blue: #304fe8;
-  --quiz-muted: #656a73;
-  --quiz-line: #deded9;
+  --quiz-bg: var(--ohm-background);
+  --quiz-text: var(--ohm-text);
+  --quiz-blue: var(--ohm-blue);
+  --quiz-muted: var(--ohm-muted);
+  --quiz-line: var(--ohm-line);
 
   min-height: 100vh;
   margin: 0;
@@ -3275,17 +1586,16 @@ footer {
   }
 }
 
-/* =====================================================
-   OHM — LEARNING PAGE
-   Append this complete section to the end of style.css
-===================================================== */
+/* =========================================================
+   4. LEARNING PAGE
+   ========================================================= */
 
 body.learn-page {
-  --learn-bg: #f7f7f4;
-  --learn-text: #151923;
-  --learn-blue: #304fe8;
-  --learn-muted: #656a73;
-  --learn-line: #deded9;
+  --learn-bg: var(--ohm-background);
+  --learn-text: var(--ohm-text);
+  --learn-blue: var(--ohm-blue);
+  --learn-muted: var(--ohm-muted);
+  --learn-line: var(--ohm-line);
 
   display: flex;
   flex-direction: column;
@@ -3534,11 +1844,17 @@ body.learn-page {
   flex: 1 1 12%;
   min-width: 18px;
   height: 3px;
-  background: #9ca8c5;
+  background: linear-gradient(
+    180deg,
+    #cbd0d9 0%,
+    #8993a3 48%,
+    #cbd0d9 100%
+  );
 }
 
 .learn-page .resistor-body {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: stretch;
   justify-content: space-between;
@@ -3550,10 +1866,10 @@ body.learn-page {
   padding: 0 7%;
   gap: 0;
   overflow: visible;
-  border: 1.5px solid var(--learn-blue);
-  border-radius: 11px;
-  background: linear-gradient(180deg, rgba(48, 79, 232, 0.025), rgba(48, 79, 232, 0.008));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -2px 6px rgba(48,79,232,0.035);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .learn-page .resistor-body.bands-4 { padding-left: 9%; padding-right: 9%; }
@@ -3765,17 +2081,21 @@ body.learn-page {
 
 .learn-page .type-photo {
   width: 100%;
-  height: 205px;
+  height: 145px;
   overflow: hidden;
   border-bottom: 1px solid var(--learn-line);
-  background: #eeefec;
+  background: #ffffff;
 }
 
-.learn-page .type-photo img {
+.learn-page .type-photo img,
+.learn-page .type-photo .resistor-type-svg {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+}
+
+.learn-page .type-photo img {
+  object-fit: contain;
 }
 
 .learn-page .type-photo-fallback {
@@ -3788,10 +2108,6 @@ body.learn-page {
   font-size: 32px;
   font-weight: 750;
   letter-spacing: 2px;
-}
-
-.learn-page .type-photo-fallback[hidden] {
-  display: none !important;
 }
 
 .learn-page .type-photo-fallback[hidden] {
@@ -4061,7 +2377,7 @@ body.learn-page {
   }
 
   .learn-page .type-photo {
-    height: 185px;
+    height: 130px;
   }
 
   .learn-page .learn-footer {
@@ -4075,23 +2391,7 @@ body.learn-page {
   }
 }
 
-/* =========================================
-   OHM — CARBON FILM RESISTOR OUTLINE
-   Append this to the END of style.css
-   ========================================= */
-
-/* The resistor body is now a cylindrical carbon-film shape,
-   drawn as an SVG outline so the contour scales cleanly. */
-.learn-page .resistor-body {
-  position: relative;
-  isolation: isolate;
-  overflow: visible;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
+/* Draw the resistor's carbon-film outline as a scalable inline SVG background. */
 .learn-page .resistor-body::before {
   content: "";
   position: absolute;
@@ -4114,17 +2414,6 @@ body.learn-page {
   min-height: 0;
 }
 
-/* Simple metallic leads that meet the resistor body cleanly. */
-.learn-page .resistor-lead {
-  height: 3px;
-  background: linear-gradient(
-    180deg,
-    #cbd0d9 0%,
-    #8993a3 48%,
-    #cbd0d9 100%
-  );
-}
-
 @media (max-width: 600px) {
   .learn-page .resistor-body .demo-band {
     height: 78%;
@@ -4141,50 +2430,4 @@ body.learn-page {
   font-weight: 400;
   line-height: 1.6;
   background: transparent;
-}
-
-/* INLINE BLUEPRINT ILLUSTRATIONS */
-
-.type-photo {
-  background: #ffffff;
-}
-
-.type-photo .resistor-type-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #ffffff;
-}
-
-/* RESISTOR TYPE IMAGE FRAMES */
-
-.learn-page .type-photo {
-  height: 145px;
-  background: #ffffff;
-}
-
-.learn-page .type-photo .resistor-type-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-@media (max-width: 600px) {
-  .learn-page .type-photo {
-    height: 130px;
-  }
-}
-
-/* RESISTOR TYPE DESCRIPTIONS */
-
-.type-card-content p {
-  margin: 0 0 12px;
-  font-size: 13px;
-  line-height: 1.65;
-  color: inherit;
-  opacity: 0.85;
-}
-
-.type-card-content ul {
-  margin-top: 0;
 }
