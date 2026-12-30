@@ -11,12 +11,18 @@
   // REQUIRED PAGE ELEMENTS
   // ----------------------------------------------------
   const startBtn = document.getElementById("start-btn");
+  const scannerChoice = document.getElementById("scanner-choice");
+  const startCameraBtn = document.getElementById("start-camera-btn");
+  const manualEntryBtn = document.getElementById("manual-entry-btn");
   const labelContainer = document.getElementById("label-container");
   const webcam = document.getElementById("webcam");
   const inputSection = document.getElementById("input-section");
   const resultSection = document.getElementById("result-section");
 
-  if (!startBtn || !labelContainer || !webcam || !inputSection || !resultSection) {
+  if (
+    !startBtn || !scannerChoice || !startCameraBtn || !manualEntryBtn ||
+    !labelContainer || !webcam || !inputSection || !resultSection
+  ) {
     console.error("OHM scanner: required HTML elements are missing.");
     return;
   }
@@ -28,6 +34,11 @@
 
   const MODEL_URL = "../model/";
   const ITEM_HEIGHT = 36;
+
+  // Keep the camera and model idle until the user chooses photo scanning.
+  inputSection.hidden = true;
+  resultSection.hidden = true;
+  startBtn.hidden = true;
 
   // ----------------------------------------------------
   // COLOUR DATA
@@ -252,6 +263,11 @@
   newScanBtn.textContent = "Scan another resistor";
   newScanBtn.hidden = true;
   resultSection.appendChild(newScanBtn);
+
+  const backOptionsBtn = makeElement("button", "scanner-back-options", "Choose another method");
+  backOptionsBtn.type = "button";
+  backOptionsBtn.hidden = true;
+  resultSection.appendChild(backOptionsBtn);
 
   startBtn.type = "button";
   startBtn.textContent = "Try again";
@@ -629,7 +645,7 @@
   // ----------------------------------------------------
   // MANUAL COLOUR-CODE CORRECTION
   // ----------------------------------------------------
-  function buildManualEditor(container, resistor) {
+  function buildManualEditor(container, resistor, manualMode = false) {
     container.replaceChildren();
 
     const resultPanel = makeElement("section", "scanner-value-panel");
@@ -638,11 +654,17 @@
     resultPanel.append(resultLabel, resultValue);
 
     const correctionPanel = makeElement("section", "scanner-correction-panel");
-    const correctionTitle = makeElement("h2", "scanner-correction-title", "Colour code correction");
+    const correctionTitle = makeElement(
+      "h2",
+      "scanner-correction-title",
+      manualMode ? "Enter colour code" : "Colour code correction"
+    );
     const correctionHelp = makeElement(
       "p",
       "scanner-correction-help",
-      "Check the detected colour bands. Adjust them if the resistance value needs correcting."
+      manualMode
+        ? "Select the colour of each band to calculate the resistor's resistance value."
+        : "Check the detected colour bands. Adjust them if the resistance value needs correcting."
     );
 
     const wheelsRow = makeElement("div", "scanner-wheels-row");
@@ -759,10 +781,12 @@
 
       captureStatus.textContent = "";
       newScanBtn.hidden = false;
+      backOptionsBtn.hidden = false;
     } catch (error) {
       console.error("Photo analysis failed:", error);
       captureStatus.textContent = `Analysis failed: ${error.message}`;
       newScanBtn.hidden = false;
+      backOptionsBtn.hidden = false;
     } finally {
       isAnalyzing = false;
       captureBtn.disabled = false;
@@ -785,6 +809,7 @@
     labelContainer.replaceChildren();
     captureStatus.textContent = "";
     newScanBtn.hidden = true;
+    backOptionsBtn.hidden = true;
 
     captureBtn.disabled = false;
     zoomSelect.disabled = !zoomRange;
@@ -824,6 +849,7 @@
         captureStatus.textContent = "";
         labelContainer.replaceChildren();
         newScanBtn.hidden = true;
+        backOptionsBtn.hidden = true;
       } catch (error) {
         console.error("Scanner startup failed:", error);
         if (stream) {
@@ -840,6 +866,7 @@
         cameraHint.hidden = true;
         startBtn.textContent = "Try again";
         startBtn.hidden = false;
+        backOptionsBtn.hidden = false;
         captureStatus.textContent = `Camera unavailable: ${error.message}`;
       } finally {
         startBtn.disabled = false;
@@ -873,14 +900,54 @@
   }
 
   // ----------------------------------------------------
-  // EVENTS AND ONE AUTOMATIC START
+  // SCANNER ENTRY OPTIONS
   // ----------------------------------------------------
+  function openPhotoScanner() {
+    scannerChoice.hidden = true;
+    inputSection.hidden = false;
+    resultSection.hidden = false;
+    labelContainer.replaceChildren();
+    captureStatus.textContent = "";
+    newScanBtn.hidden = true;
+    backOptionsBtn.hidden = true;
+    startScanner();
+  }
+
+  function openManualEntry() {
+    scannerChoice.hidden = true;
+    inputSection.hidden = true;
+    resultSection.hidden = false;
+    captureStatus.textContent = "";
+    newScanBtn.hidden = true;
+    backOptionsBtn.hidden = false;
+
+    const defaultResistor = {
+      value: "100 Ω",
+      ohms: 100,
+      bands: ["Brown", "Black", "Brown", "Gold"]
+    };
+
+    buildManualEditor(labelContainer, defaultResistor, true);
+  }
+
+  function returnToOptions() {
+    stopScanner();
+    scannerChoice.hidden = false;
+    inputSection.hidden = true;
+    resultSection.hidden = true;
+    startBtn.hidden = true;
+    labelContainer.replaceChildren();
+    captureStatus.textContent = "";
+    newScanBtn.hidden = true;
+    backOptionsBtn.hidden = true;
+    startBtn.textContent = "Try again";
+  }
+
   captureBtn.addEventListener("click", captureAndAnalyze);
   newScanBtn.addEventListener("click", resetForNewScan);
   startBtn.addEventListener("click", startScanner);
+  startCameraBtn.addEventListener("click", openPhotoScanner);
+  manualEntryBtn.addEventListener("click", openManualEntry);
+  backOptionsBtn.addEventListener("click", returnToOptions);
   window.addEventListener("pagehide", stopScanner);
-
-  // This is the only automatic start call. The promise lock prevents duplicates.
-  startBtn.hidden = true;
-  startScanner();
 })();
