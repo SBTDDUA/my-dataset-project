@@ -2480,11 +2480,11 @@ body.learn-page {
   background: #f0f2ff;
 }
 
-.scanner-page .scanner-supported-values {
-  margin: 17px 0 0;
+.scanner-page .scanner-option-description {
+  margin: -5px 0 2px;
   color: var(--scanner-muted);
   font-size: 11px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .scanner-page .scanner-back-options {
@@ -2507,7 +2507,7 @@ body.learn-page {
 }
 
 @media (max-width: 600px) {
-  .scanner-page .scanner-supported-values {
+  .scanner-page .scanner-option-description {
     font-size: 10px;
   }
 }
