@@ -24,6 +24,13 @@
     const nextButton = document.getElementById("next-question-btn");
     const answerReveal = document.getElementById("answer-reveal");
     const feedback = document.getElementById("quiz-feedback");
+    const modeButtons = Array.from(document.querySelectorAll("[data-quiz-mode]"));
+    const modeLabel = document.getElementById("quiz-mode-label");
+    const reverseCodeDisplay = document.getElementById("reverse-code-display");
+    const reverseCodeBands = document.getElementById("reverse-code-bands");
+    const reverseAnswerArea = document.getElementById("reverse-answer-area");
+    const resistanceAnswerInput = document.getElementById("resistance-answer-input");
+    const resistanceAnswerUnit = document.getElementById("resistance-answer-unit");
 
     if (
       !questionNumber ||
@@ -34,13 +41,21 @@
       !showAnswerButton ||
       !nextButton ||
       !answerReveal ||
-      !feedback
+      !feedback ||
+      !modeButtons.length ||
+      !modeLabel ||
+      !reverseCodeDisplay ||
+      !reverseCodeBands ||
+      !reverseAnswerArea ||
+      !resistanceAnswerInput ||
+      !resistanceAnswerUnit
     ) {
       showError("Some quiz elements are missing from practice.html.");
       return;
     }
 
     let currentQuestion = null;
+    let currentMode = "build";
     let wheels = [];
     let questionCount = 0;
     let resistorDeck = [];
@@ -62,6 +77,16 @@
       }
 
       return shuffled;
+    }
+
+    function formatResistance(ohms) {
+      const formatted = new Intl.NumberFormat("en-GB", {
+        maximumFractionDigits: 2
+      });
+
+      if (ohms >= 1000000) return `${formatted.format(ohms / 1000000)} MΩ`;
+      if (ohms >= 1000) return `${formatted.format(ohms / 1000)} kΩ`;
+      return `${formatted.format(ohms)} Ω`;
     }
 
     function getDigitPair(resistor) {
@@ -173,42 +198,65 @@
       showAnswerButton.textContent = "Show answer";
     }
 
+    function renderQuestionBands(expected) {
+      const labels = ["Band 1", "Band 2", "Multiplier", "Tolerance"];
+      reverseCodeBands.replaceChildren();
+
+      expected.forEach((colour, index) => {
+        const item = createElement("div", "reverse-code-band");
+        const label = createElement("span", "reverse-code-label", labels[index]);
+        const swatch = createElement("span", "reverse-code-swatch");
+        swatch.style.setProperty("--reverse-band-colour", colour.hex);
+        swatch.setAttribute("aria-label", colour.name);
+        item.append(label, swatch);
+        reverseCodeBands.appendChild(item);
+      });
+    }
+
     function renderAnswer() {
       if (!currentQuestion) return;
 
-      const expected = getExpectedColours(currentQuestion);
-      const labels = ["Band 1", "Band 2", "Multiplier", "Tolerance"];
-
       answerReveal.replaceChildren();
 
-      const title = createElement("h3", "answer-reveal-title", "Correct colour code");
-      answerReveal.appendChild(title);
+      if (currentMode === "read") {
+        const title = createElement("h3", "answer-reveal-title", "Correct resistance value");
+        const value = createElement(
+          "p",
+          "reverse-answer-reveal-value",
+          formatResistance(currentQuestion.resistor.ohms)
+        );
+        answerReveal.append(title, value);
+        feedback.textContent = "Answer revealed. Compare it with your result.";
+      } else {
+        const expected = getExpectedColours(currentQuestion);
+        const labels = ["Band 1", "Band 2", "Multiplier", "Tolerance"];
+        const title = createElement("h3", "answer-reveal-title", "Correct colour code");
+        const row = createElement("div", "answer-reveal-grid");
 
-      const row = createElement("div", "answer-reveal-grid");
+        expected.forEach((colour, index) => {
+          const item = createElement("div", "answer-reveal-item");
+          const label = createElement("span", "answer-reveal-band", labels[index]);
+          const swatch = createElement("span", "answer-reveal-swatch");
+          swatch.style.setProperty("--answer-colour", colour.hex);
+          swatch.setAttribute("aria-label", colour.name);
+          const name = createElement("span", "answer-reveal-name", colour.name);
+          const detailText = index === 3 ? colour.label : "";
+          const detail = createElement("span", "answer-reveal-detail", detailText);
 
-      expected.forEach((colour, index) => {
-        const item = createElement("div", "answer-reveal-item");
-        const label = createElement("span", "answer-reveal-band", labels[index]);
-        const swatch = createElement("span", "answer-reveal-swatch");
-        swatch.style.setProperty("--answer-colour", colour.hex);
-        swatch.setAttribute("aria-label", colour.name);
-        const name = createElement("span", "answer-reveal-name", colour.name);
-        const detailText = index === 3 ? colour.label : "";
-        const detail = createElement("span", "answer-reveal-detail", detailText);
+          item.append(label, swatch, name);
+          if (detailText) item.appendChild(detail);
+          row.appendChild(item);
+        });
 
-        item.append(label, swatch, name);
-        if (detailText) item.appendChild(detail);
-        row.appendChild(item);
-      });
+        answerReveal.append(title, row);
+        feedback.textContent = "Answer revealed. Compare the four bands with your selections.";
+      }
 
-      answerReveal.appendChild(row);
       answerReveal.hidden = false;
       hasRevealedAnswer = true;
       showAnswerButton.disabled = true;
       showAnswerButton.textContent = "Answer shown";
       nextButton.hidden = false;
-
-      feedback.textContent = "Answer revealed. Compare the four bands with your selections.";
       feedback.className = "quiz-feedback neutral";
     }
 
@@ -219,14 +267,9 @@
 
       const resistor = currentQuestion.resistor;
       const tolerance = currentQuestion.tolerance;
+      const expected = getExpectedColours(currentQuestion);
 
       questionNumber.textContent = `Question ${questionCount}`;
-      questionText.textContent =
-        `Which 4-band colour code represents ${resistor.label} with ${tolerance.label} tolerance?`;
-
-      questionInstructions.textContent =
-        "Adjust the four colour wheels to build the correct code.";
-
       feedback.textContent = "";
       feedback.className = "quiz-feedback";
       clearAnswerReveal();
@@ -237,54 +280,113 @@
       nextButton.hidden = true;
       nextButton.textContent = "Next resistor";
 
-      wheelGrid.replaceChildren();
-      wheels = [];
+      if (currentMode === "build") {
+        modeLabel.textContent = "VALUE TO COLOUR CODE";
+        questionText.textContent =
+          `Which 4-band colour code represents ${resistor.label} with ${tolerance.label} tolerance?`;
+        questionInstructions.textContent =
+          "Adjust the four colour wheels to build the correct code.";
 
-      const expected = getExpectedColours(currentQuestion);
+        wheelGrid.hidden = false;
+        reverseCodeDisplay.hidden = true;
+        reverseAnswerArea.hidden = true;
+        reverseCodeBands.replaceChildren();
+        resistanceAnswerInput.value = "";
+        resistanceAnswerUnit.value = "1";
 
-      const wheelDefinitions = [
-        { title: "Band 1", options: DATA.firstDigitColors },
-        { title: "Band 2", options: DATA.secondDigitColors },
-        { title: "Multiplier", options: DATA.multiplierColors },
-        { title: "Tolerance", options: DATA.toleranceColors }
-      ];
+        wheelGrid.replaceChildren();
+        wheels = [];
 
-      wheelDefinitions.forEach((definition, index) => {
-        // Each wheel gets its own random colour order for every question.
-        const shuffledOptions = shuffleArray(definition.options);
+        const wheelDefinitions = [
+          { title: "Band 1", options: DATA.firstDigitColors },
+          { title: "Band 2", options: DATA.secondDigitColors },
+          { title: "Multiplier", options: DATA.multiplierColors },
+          { title: "Tolerance", options: DATA.toleranceColors }
+        ];
 
-        // Start on a random incorrect colour. This avoids giving away
-        // the answer through a fixed starting position.
-        const incorrectOptions = shuffledOptions.filter(
-          option => option.name !== expected[index].name
-        );
-        const startingColour = randomItem(incorrectOptions);
-        const initialIndex = shuffledOptions.findIndex(
-          option => option.name === startingColour.name
-        );
+        wheelDefinitions.forEach((definition, index) => {
+          const shuffledOptions = shuffleArray(definition.options);
+          const incorrectOptions = shuffledOptions.filter(
+            option => option.name !== expected[index].name
+          );
+          const startingColour = randomItem(incorrectOptions);
+          const initialIndex = shuffledOptions.findIndex(
+            option => option.name === startingColour.name
+          );
 
-        const wheel = window.createColorWheel(
-          wheelGrid,
-          definition.title,
-          shuffledOptions,
-          () => {
-            if (hasChecked) {
-              feedback.textContent =
-                "Selection changed. Check your answer again.";
-              feedback.className = "quiz-feedback neutral";
-              checkButton.disabled = false;
-              checkButton.textContent = "Check again";
-            }
-          },
-          initialIndex
-        );
+          const wheel = window.createColorWheel(
+            wheelGrid,
+            definition.title,
+            shuffledOptions,
+            () => {
+              if (hasChecked) {
+                feedback.textContent = "Selection changed. Check your answer again.";
+                feedback.className = "quiz-feedback neutral";
+                checkButton.disabled = false;
+                checkButton.textContent = "Check again";
+              }
+            },
+            initialIndex
+          );
 
-        wheels.push(wheel);
-      });
+          wheels.push(wheel);
+        });
+      } else {
+        modeLabel.textContent = "COLOUR CODE TO VALUE";
+        questionText.textContent = "What resistance value does this colour code represent?";
+        questionInstructions.textContent =
+          "Read the four bands, enter the nominal resistance and select its unit.";
+
+        wheelGrid.hidden = true;
+        reverseCodeDisplay.hidden = false;
+        reverseAnswerArea.hidden = false;
+        renderQuestionBands(expected);
+        resistanceAnswerInput.value = "";
+        resistanceAnswerUnit.value = "1";
+        wheels = [];
+      }
     }
 
     function checkAnswer() {
-      if (!currentQuestion || wheels.length !== 4) return;
+      if (!currentQuestion) return;
+
+      if (currentMode === "read") {
+        const enteredValue = Number(resistanceAnswerInput.value);
+        const unitMultiplier = Number(resistanceAnswerUnit.value);
+
+        if (
+          resistanceAnswerInput.value.trim() === "" ||
+          !Number.isFinite(enteredValue) ||
+          enteredValue < 0 ||
+          !Number.isFinite(unitMultiplier)
+        ) {
+          feedback.textContent = "Enter a valid resistance value and choose its unit.";
+          feedback.className = "quiz-feedback partial";
+          return;
+        }
+
+        const enteredOhms = enteredValue * unitMultiplier;
+        const expectedOhms = currentQuestion.resistor.ohms;
+        const isCorrect = Math.abs(enteredOhms - expectedOhms) < Math.max(0.0001, expectedOhms * 0.000001);
+
+        hasChecked = true;
+        nextButton.hidden = false;
+
+        if (isCorrect) {
+          feedback.textContent = "Correct resistance value. Well done!";
+          feedback.className = "quiz-feedback success";
+          checkButton.disabled = true;
+          checkButton.textContent = "Correct";
+        } else {
+          feedback.textContent = "That value is not quite right. Check the colour bands and try again.";
+          feedback.className = "quiz-feedback partial";
+          checkButton.disabled = false;
+          checkButton.textContent = "Check again";
+        }
+        return;
+      }
+
+      if (wheels.length !== 4) return;
 
       const expected = getExpectedColours(currentQuestion);
       let correctCount = 0;
@@ -305,8 +407,7 @@
       nextButton.hidden = false;
 
       if (correctCount === 4) {
-        feedback.textContent =
-          "All four bands are correct. Well done!";
+        feedback.textContent = "All four bands are correct. Well done!";
         feedback.className = "quiz-feedback success";
         checkButton.disabled = true;
         checkButton.textContent = "Correct";
@@ -328,6 +429,36 @@
       console.error(message);
     }
 
+    function switchMode(nextMode) {
+      if (nextMode !== "build" && nextMode !== "read") return;
+      if (currentMode === nextMode) return;
+
+      currentMode = nextMode;
+      modeButtons.forEach(button => {
+        const isActive = button.dataset.quizMode === currentMode;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+
+      resistorDeck = [];
+      previousDigitPair = null;
+      questionCount = 0;
+      newQuestion();
+    }
+
+    function onReverseAnswerChanged() {
+      if (!hasChecked) return;
+      feedback.textContent = "Answer changed. Check it again.";
+      feedback.className = "quiz-feedback neutral";
+      checkButton.disabled = false;
+      checkButton.textContent = "Check again";
+    }
+
+    modeButtons.forEach(button => {
+      button.addEventListener("click", () => switchMode(button.dataset.quizMode));
+    });
+    resistanceAnswerInput.addEventListener("input", onReverseAnswerChanged);
+    resistanceAnswerUnit.addEventListener("change", onReverseAnswerChanged);
     checkButton.addEventListener("click", checkAnswer);
     showAnswerButton.addEventListener("click", renderAnswer);
     nextButton.addEventListener("click", newQuestion);
