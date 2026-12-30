@@ -4,80 +4,51 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f7f4">
-  <title>Quiz | OHM.</title>
+  <title>Resistor Scanner | OHM.</title>
   <link rel="stylesheet" href="../style.css">
 </head>
+<body class="scanner-page">
 
-<body class="practice-page">
-
-  <header class="practice-header">
-    <div class="practice-topbar">
-      <a href="../index.html" class="practice-brand" aria-label="OHM home">
+  <header class="scanner-header">
+    <div class="scanner-topbar">
+      <a href="../index.html" class="scanner-brand" aria-label="OHM home">
         <svg viewBox="0 0 52 40" aria-hidden="true">
-          <path d="M2 20 H10 L16 8 L25 32 L34 8 L42 20 H50"/>
+          <path d="M2 20 H10 L16 8 L25 32 L34 8 L42 20 H50" />
         </svg>
-        <span>OHM<span class="practice-brand-dot">.</span></span>
+        <span>OHM<span class="scanner-brand-dot">.</span></span>
       </a>
-
-      <a href="../index.html" class="practice-back-link">Home</a>
+      <a href="../index.html" class="scanner-back">Home</a>
     </div>
-
-    <h1>Quiz</h1>
-    <p class="practice-intro">Build the correct four-band colour code.</p>
+    <h1>Resistor Scanner</h1>
   </header>
 
-  <main class="practice-main">
-    <section class="quiz-card" aria-labelledby="question-text">
-
-      <div class="quiz-topline">
-        <span>FOUR-BAND RESISTOR</span>
-        <span id="question-number">Question 1</span>
+  <main class="scanner-main">
+    <section id="scanner-choice" class="scanner-choice" aria-label="Choose a resistor identification method">
+      <div class="scanner-choice-actions">
+        <button id="start-camera-btn" class="scanner-choice-button primary" type="button">Take a photo</button>
+        <span class="scanner-choice-or">OR</span>
+        <button id="manual-entry-btn" class="scanner-choice-button secondary" type="button">Enter colour bands manually</button>
       </div>
-
-      <div class="quiz-question-area">
-        <h2 id="question-text">Loading question...</h2>
-        <p id="question-instructions">
-          Adjust each wheel to match the resistor value and tolerance.
-        </p>
-      </div>
-
-      <div class="quiz-wheel-grid" id="wheel-grid">
-        <!-- Colour wheels are created by JavaScript. -->
-      </div>
-
-      <section id="answer-reveal" class="answer-reveal" hidden aria-live="polite">
-        <!-- The correct colour code is revealed here. -->
-      </section>
-
-      <div class="quiz-actions">
-        <button id="check-answer-btn" class="quiz-button primary" type="button">
-          Check answer
-        </button>
-
-        <button id="show-answer-btn" class="quiz-button secondary" type="button">
-          Show answer
-        </button>
-
-        <button id="next-question-btn" class="quiz-button next" type="button" hidden>
-          Next resistor
-        </button>
-      </div>
-
-      <div
-        id="quiz-feedback"
-        class="quiz-feedback"
-        role="status"
-        aria-live="polite">
-      </div>
-
+      <p class="scanner-supported-values">
+        Recognises: 100 Ω · 220 Ω · 1 kΩ · 2.2 kΩ · 4.7 kΩ · 10 kΩ · 22 kΩ · 47 kΩ
+      </p>
     </section>
+
+    <section id="input-section" aria-label="Resistor camera" hidden>
+      <video id="webcam" muted playsinline></video>
+      <canvas id="output-canvas" hidden></canvas>
+    </section>
+
+    <section id="result-section" aria-live="polite" hidden>
+      <div id="label-container"></div>
+    </section>
+
+    <button id="start-btn" type="button" hidden>Try again</button>
   </main>
 
-  <footer class="practice-footer">OHM.</footer>
-
-<script src="../js/resistor-data.js" defer></script>
-<script src="../js/color-wheel.js?v=6" defer></script>
-<script src="../js/practice.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+  <script src="../script.js"></script>
 
   <footer class="site-footer">
   Built for the Technology-Driven Design module, University of Antwerp.
