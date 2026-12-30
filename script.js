@@ -35,6 +35,10 @@
   const MODEL_URL = "../model/";
   const ITEM_HEIGHT = 36;
 
+  // Provisional threshold for the uncertainty warning.
+  // Validate this value with real test photos before treating it as definitive.
+  const UNCERTAIN_PREDICTION_THRESHOLD = 0.80;
+
   // Keep the camera and model idle until the user chooses photo scanning.
   inputSection.hidden = true;
   resultSection.hidden = true;
@@ -706,6 +710,61 @@
     createFixedGoldBand(wheelsRow);
   }
 
+  function renderAiFeedback(probability) {
+    const feedback = makeElement("div", "scanner-ai-feedback");
+    const confidence = Number(probability);
+    const isUncertain =
+      Number.isFinite(confidence) &&
+      confidence < UNCERTAIN_PREDICTION_THRESHOLD;
+
+    if (isUncertain) {
+      const warning = makeElement("div", "scanner-uncertain-warning");
+      warning.setAttribute("role", "alert");
+
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("class", "scanner-warning-icon");
+      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("aria-hidden", "true");
+
+      const triangle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      triangle.setAttribute("d", "M12 2.8 23 21H1L12 2.8Z");
+      triangle.setAttribute("fill", "currentColor");
+
+      const exclamation = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      exclamation.setAttribute("d", "M12 8.5v5.7");
+      exclamation.setAttribute("stroke", "#fff");
+      exclamation.setAttribute("stroke-width", "2");
+      exclamation.setAttribute("stroke-linecap", "round");
+
+      const exclamationDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      exclamationDot.setAttribute("cx", "12");
+      exclamationDot.setAttribute("cy", "17.2");
+      exclamationDot.setAttribute("r", "1.1");
+      exclamationDot.setAttribute("fill", "#fff");
+
+      icon.append(triangle, exclamation, exclamationDot);
+
+      const warningText = makeElement(
+        "span",
+        "",
+        "Uncertain prediction — check colour bands."
+      );
+      warning.append(icon, warningText);
+      feedback.appendChild(warning);
+    }
+
+    const disclaimer = makeElement(
+      "p",
+      "scanner-ai-disclaimer",
+      "AI predictions can be inaccurate."
+    );
+    feedback.appendChild(disclaimer);
+
+    // Keep the feedback between the predicted value and the colour controls.
+    const correctionPanel = labelContainer.children[1] || null;
+    labelContainer.insertBefore(feedback, correctionPanel);
+  }
+
   function renderPrediction(predictions) {
     if (!Array.isArray(predictions) || predictions.length === 0) {
       throw new Error("The recognition model returned no results.");
@@ -724,6 +783,7 @@
     }
 
     buildManualEditor(labelContainer, resistor);
+    renderAiFeedback(best.probability);
     return true;
   }
 
