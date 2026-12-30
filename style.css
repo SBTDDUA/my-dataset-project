@@ -2695,3 +2695,40 @@ body.learn-page {
   font-weight: 700;
   letter-spacing: 1.2px;
 }
+
+/* AI prediction disclaimer and low-confidence warning. */
+.scanner-page .scanner-ai-feedback {
+  margin: -8px 0 18px;
+  text-align: center;
+}
+
+.scanner-page .scanner-ai-disclaimer {
+  margin: 10px 0 0;
+  color: var(--scanner-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.scanner-page .scanner-uncertain-warning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f0b5b5;
+  background: #fff5f5;
+  color: #c62828;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.scanner-page .scanner-warning-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: #c62828;
+}
