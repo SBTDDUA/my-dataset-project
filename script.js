@@ -26,7 +26,7 @@
     document.getElementById(id)?.remove();
   });
 
-  const MODEL_URL = "./model/";
+  const MODEL_URL = "../model/";
   const ITEM_HEIGHT = 36;
 
   // ----------------------------------------------------
