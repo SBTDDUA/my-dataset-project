@@ -23,12 +23,23 @@
   </header>
 
   <main class="scanner-main">
-    <section id="input-section" aria-label="Resistor camera">
+    <section id="scanner-choice" class="scanner-choice" aria-label="Choose a resistor identification method">
+      <div class="scanner-choice-actions">
+        <button id="start-camera-btn" class="scanner-choice-button primary" type="button">Take a photo</button>
+        <span class="scanner-choice-or">OR</span>
+        <button id="manual-entry-btn" class="scanner-choice-button secondary" type="button">Enter colour bands manually</button>
+      </div>
+      <p class="scanner-supported-values">
+        Recognises: 100 Ω · 220 Ω · 1 kΩ · 2.2 kΩ · 4.7 kΩ · 10 kΩ · 22 kΩ · 47 kΩ
+      </p>
+    </section>
+
+    <section id="input-section" aria-label="Resistor camera" hidden>
       <video id="webcam" muted playsinline></video>
       <canvas id="output-canvas" hidden></canvas>
     </section>
 
-    <section id="result-section" aria-live="polite">
+    <section id="result-section" aria-live="polite" hidden>
       <div id="label-container"></div>
     </section>
 
